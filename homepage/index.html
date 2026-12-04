@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landing Page - [NAMA JENAMA]</title>
+    <!-- Import Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           CSS VARIABLES & RESET
+           ========================================= */
+        :root {
+            --bg-color: #EDF5FF;
+            --text-navy: #102447;
+            --accent-blue: #2556D9;
+            --font-heading: 'Manrope', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --header-height: 72px; /* Ketinggian header sedia ada anda */
+            --strip-height: 32px; /* Ketinggian jalur tajuk kad yang tinggal */
+            --card-radius: 24px;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-navy);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: var(--font-heading);
+            line-height: 1.2;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* Utiliti untuk fokus papan kekunci */
+        :focus-visible {
+            outline: 2px solid var(--accent-blue);
+            outline-offset: 4px;
+        }
+
+        /* =========================================
+           HERO SECTION
+           ========================================= */
+        .hero {
+            text-align: center;
+            padding: 80px 24px 60px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 .highlight {
+            color: var(--accent-blue);
+        }
+
+        .hero p {
+            font-size: clamp(1.1rem, 2vw, 1.25rem);
+            color: #4A5A75;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* =========================================
+           STACKED CARDS SECTION
+           ========================================= */
+        .stacking-section {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        .card-wrapper {
+            position: sticky;
+            top: calc(var(--header-height) + (var(--index) * var(--strip-height)));
+            z-index: calc(var(--index) + 1);
+            padding-bottom: 24px; /* Jarak antara kad dalam flow normal */
+            transform-origin: top center;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            /* Efek kad belakang lebih sempit */
+            transform: scale(calc(1 - (var(--index) * 0.02)));
+            opacity: calc(1 - (var(--index) * 0.05));
+        }
+
+        /* Apabila kad sedang aktif/stuck, pastikan ia skala penuh */
+        .card-wrapper.is-active {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .card {
+            background: var(--bg-gradient);
+            border-radius: var(--card-radius);
+            padding: 32px 24px;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px -10px rgba(16, 36, 71, 0.3);
+            display: flex;
+            flex-direction: column;
+            min-height: 320px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .card-module {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .card-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        .card h3 {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            margin-bottom: 16px;
+            font-weight: 800;
+        }
+
+        .card p {
+            font-size: 1rem;
+            margin-bottom: 32px;
+            flex-grow: 1;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .card-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: white;
+            color: var(--text-navy);
+            padding: 16px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            width: fit-content;
+            align-self: flex-start;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .card-btn:hover {
+            transform: translateY(-2px);
+            background-color: #f0f4f8;
+        }
+
+        .card-btn svg {
+            width: 16px;
+            height: 16px;
+            margin-left: 12px;
+            stroke: currentColor;
+        }
+
+        /* Media Query untuk Skrin Kecil / Kad Terlalu Tinggi */
+        @media (max-height: 700px) {
+            .card-wrapper {
+                position: relative; /* Lepaskan sticky jika skrin terlalu rendah */
+                top: auto !important;
+                transform: none !important;
+            }
+        }
+
+        /* =========================================
+           RESOURCES SECTION
+           ========================================= */
+        .resources-section {
+            padding: 80px 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+            background: var(--bg-color);
+        }
+
+        .resources-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .resources-header h2 {
+            font-size: clamp(2rem, 4vw, 2.5rem);
+            margin-bottom: 16px;
+        }
+
+        .resources-panel {
+            background: linear-gradient(135deg, #102447 0%, #2556D9 100%);
+            border-radius: var(--card-radius);
+            padding: 40px;
+            color: white;
+            display: grid;
+            gap: 40px;
+        }
+
+        .resources-text h3 {
+            font-size: 1.8rem;
+            margin-bottom: 16px;
+        }
+
+        .resources-text p {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 24px;
+        }
+
+        .video-preview {
+            aspect-ratio: 16 / 9;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .play-btn {
+            width: 64px;
+            height: 64px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .play-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+            margin-left: 4px;
+        }
+
+        .integrations {
+            margin-top: 40px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+
+        .pill:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Desktop Layout */
+        @media (min-width: 768px) {
+            .resources-panel {
+                grid-template-columns: 1fr 1fr;
+                align-items: center;
+            }
+            .card {
+                padding: 40px;
+            }
+        }
+
+        /* Hormati prefers-reduced-motion */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+            .card-wrapper {
+                transform: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIMULASI HEADER SEDIA ADA (Jangan bina jika sudah ada) -->
+    <header style="height: 72px; background: white; display: flex; align-items: center; padding: 0 24px; border-bottom: 1px solid #eaeaea; position: fixed; width: 100%; top: 0; z-index: 100;">
+        <strong style="font-family: var(--font-heading); color: var(--text-navy);">[NAMA JENAMA]</strong>
+    </header>
+
+    <main style="padding-top: var(--header-height);">
+        <!-- 1. HERO SECTION -->
+        <section class="hero">
+            <h1 id="hero-title">Semua aliran kerja anda, <br><span class="highlight">dalam satu ruang.</span></h1>
+            <p id="hero-desc">Ejen mengendalikan kajian, pengesahan, dan kerja berulang — semuanya dalam kawalan anda — supaya pasukan anda boleh fokus pada keputusan yang hanya boleh dibuat oleh manusia.</p>
+        </section>
+
+        <!-- 2. STACKED CARDS SECTION -->
+        <section class="stacking-section" id="stacking-container">
+            <!-- Kad akan dijana melalui JavaScript di sini -->
+        </section>
+
+        <!-- 3. RESOURCES SECTION -->
+        <section class="resources-section">
+            <div class="resources-header">
+                <h2>Terokai panduan dan integrasi</h2>
+                <p>Hubungkan [NAMA JENAMA] dengan alat yang anda sudah gunakan.</p>
+            </div>
+
+            <div class="resources-panel">
+                <div class="resources-text">
+                    <span style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #88B4FF; font-weight: 600;">Toolkit Tanpa Kepala</span>
+                    <h3 style="margin-top: 8px;">Bawa [NAMA JENAMA] ke setiap ejen, aplikasi, dan pengalaman</h3>
+                    <p>Jadikan sistem anda tersedia di mana-mana sahaja pengguna membina dan bekerja, berpandukan logik perniagaan anda.</p>
+                    <a href="#" class="card-btn" style="background: white; color: var(--text-navy);">Lihat Panduan</a>
+                </div>
+                
+                <div>
+                    <!-- Video Preview (Sembunyikan jika tiada URL) -->
+                    <div class="video-preview" id="video-container">
+                        <button class="play-btn" aria-label="Mainkan video">
+                            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Pautan Integrasi -->
+                    <div class="integrations" id="integrations-container">
+                        <!-- Akan dijana oleh JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // =========================================
+        // KONFIGURASI (Tukar nilai di sini)
+        // =========================================
+        const CONFIG = {
+            cards: [
+                {
+                    module: "Platform",
+                    title: "Kecerdasan perusahaan berjalan pada sistem teras",
+                    description: "Semua yang menjalankan perniagaan anda, data, model, dan aliran kerja, dihubungkan dari awal dengan kepercayaan yang terbina dalam.",
+                    gradient: "linear-gradient(135deg, #0A2A6A 0%, #2556D9 100%)",
+                    icon: `<svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>`,
+                    link: "#platform",
+                    btnText: "Terokai Platform"
+                },
+                {
+                    module: "Automasi",
+                    title: "Automasi proses dengan kepintaran buatan",
+                    description: "Kurangkan kerja manual dan biarkan sistem pintar menguruskan aliran kerja berulang secara automatik.",
+                    gradient: "linear-gradient(135deg, #1A3C8A 0%, #4B7BFF 100%)",
+                    icon: `<svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
+                    link: "#automasi",
+                    btnText: "Ketahui Lanjut"
+                },
+                {
+                    module: "Operasi",
+                    title: "Pengurusan operasi yang lancar",
+                    description: "Pastikan setiap bahagian perniagaan anda berjalan seiring dengan data masa nyata dan kawalan pusat.",
+                    gradient: "linear-gradient(135deg, #0E3A8A 0%, #00A1E0 100%)",
+                    icon: `<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>`,
+                    link: "#operasi",
+                    btnText: "Lihat Operasi"
+                },
+                {
+                    module: "Pelanggan",
+                    title: "Fahami pelanggan anda sepenuhnya",
+                    description: "Satukan konteks pelanggan merentas semua sistem untuk pengalaman yang lebih peribadi dan berkesan.",
+                    gradient: "linear-gradient(135deg, #1B2A4A 0%, #2C5E43 100%)",
+                    icon: `<svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`,
+                    link: "#pelanggan",
+                    btnText: "Data Pelanggan"
+                },
+                {
+                    module: "Analitik",
+                    title: "Buat keputusan berdasarkan data",
+                    description: "Dapatkan pandangan berharga daripada data anda dengan papan pemuka analitik yang komprehensif dan masa nyata.",
+                    gradient: "linear-gradient(135deg, #2D1B69 0%, #5E35B1 100%)",
+                    icon: `<svg viewBox="0 0 24 24"><path d="M3 3v18h18V3H3zm16 16H5V5h14v14zM7 16h2V9H7v7zm4 0h2V7h-2v9zm4 0h2v-5h-2v5z"/></svg>`,
+                    link: "#analitik",
+                    btnText: "Terokai Analitik"
+                }
+            ],
+            integrations: [
+                { name: "Claude", icon: "✳️" },
+                { name: "ChatGPT", icon: "🧠" },
+                { name: "Gemini", icon: "✨" },
+                { name: "Perplexity", icon: "🔍" },
+                { name: "Windsurf", icon: "🏄" },
+                { name: "Notion", icon: "📝" }
+            ],
+            videoUrl: "" // Masukkan URL embed YouTube/Vimeo jika ada. Biarkan kosong untuk sembunyikan.
+        };
+
+        // =========================================
+        // LOGIK PENJANAAN KAD & SCROLL
+        // =========================================
+        document.addEventListener("DOMContentLoaded", () => {
+            const container = document.getElementById('stacking-container');
+            
+            // 1. Jana Kad
+            CONFIG.cards.forEach((card, index) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'card-wrapper';
+                // Set CSS variable --index untuk pengiraan sticky top
+                wrapper.style.setProperty('--index', index);
+                
+                wrapper.innerHTML = `
+                    <article class="card" style="--bg-gradient: ${card.gradient}">
+                        <div class="card-header">
+                            <div class="card-module">
+                                <span class="card-icon">${card.icon}</span>
+                                <span>${card.module}</span>
+                            </div>
+                        </div>
+                        <h3>${card.title}</h3>
+                        <p>${card.description}</p>
+                        <a href="${card.link}" class="card-btn">
+                            ${card.btnText}
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
+                        </a>
+                    </article>
+                `;
+                container.appendChild(wrapper);
+            });
+
+            // 2. Logik untuk memastikan kad aktif mempunyai skala penuh (skala 1)
+            const wrappers = document.querySelectorAll('.card-wrapper');
+            
+            // Menggunakan IntersectionObserver untuk mengesan kad yang 'stuck'
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-active');
+                    } else {
+                        entry.target.classList.remove('is-active');
+                    }
+                });
+            }, {
+                rootMargin: `-${72 + 32}px 0px 0px 0px`, // Offset header + strip height
+                threshold: 0
+            });
+
+            wrappers.forEach(wrapper => observer.observe(wrapper));
+
+            // 3. Jana Integrasi
+            const intContainer = document.getElementById('integrations-container');
+            CONFIG.integrations.forEach(int => {
+                const pill = document.createElement('a');
+                pill.href = "#";
+                pill.className = "pill";
+                pill.innerHTML = `<span>${int.icon}</span> ${int.name}`;
+                intContainer.appendChild(pill);
+            });
+
+            // 4. Kendalikan Video
+            if (CONFIG.videoUrl) {
+                const videoContainer = document.getElementById('video-container');
+                videoContainer.innerHTML = `<iframe width="100%" height="100%" src="${CONFIG.videoUrl}" title="Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            }
+        });
+    </script>
+</body>
+</html>
