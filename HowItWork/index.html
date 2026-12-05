@@ -1,0 +1,2084 @@
+Berikut adalah kod penuh yang telah dikemas kini. Saya telah menambah aliran kerja (workflow) lengkap di dalam popup modal tersebut mengikut arahan anda.
+
+Aliran kerja yang dibina:
+
+1. Pengguna masukkan Merchant ID dan tekan Next.
+2. Butang Next akan memaparkan loading spinner + teks "Verifying..." selama 7.5 saat.
+3. Selepas 7.5 saat, Maklumat Syarikat (dummy data berdasarkan ID) akan muncul beserta butang Continue.
+4. Tekan Continue, akan keluar kotak PASSKEY ACCESS dengan butang Continue.
+5. Tekan Continue Passkey, akan keluar loading pantas (2 saat), kemudian terus memaparkan Registration Form di dalam modal yang sama.
+
+Sila salin dan gantikan keseluruhan kod di dalam fail index.html anda:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landing Page - Salesforce</title>
+    <!-- Import Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           CSS VARIABLES & RESET
+           ========================================= */
+        :root {
+            --bg-color: #EDF5FF;
+            --text-navy: #102447;
+            --accent-blue: #2556D9;
+            --font-heading: 'Manrope', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --header-height: 72px;
+            --strip-height: 32px;
+            --card-radius: 24px;
+            --transition-speed: 0.5s;
+            --hero-blue: #001b9e;
+            --hero-light-blue: #00e5ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-navy);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: var(--font-heading);
+            line-height: 1.2;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent-blue);
+            outline-offset: 4px;
+        }
+
+        /* =========================================
+           NAVBAR
+           ========================================= */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--header-height);
+            background-color: white;
+            border-bottom: 1px solid #eaeaea;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 1000;
+        }
+
+        .nav-left, .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-hamburger, .nav-lang-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background 0.2s;
+            color: var(--text-navy);
+            font-size: 24px;
+        }
+
+        .nav-hamburger:hover, .nav-lang-btn:hover {
+            background: #f0f4f8;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            font-size: 32px;
+        }
+
+        .nav-lang-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-lang-btn {
+            font-size: 24px;
+        }
+
+        .nav-lang-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: white;
+            border: 1px solid #eaeaea;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 8px 0;
+            min-width: 150px;
+            display: none;
+            flex-direction: column;
+            z-index: 1001;
+        }
+        
+        .nav-lang-menu.is-open {
+            display: flex;
+        }
+
+        .nav-lang-menu button {
+            background: none;
+            border: none;
+            padding: 10px 16px;
+            text-align: left;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            color: var(--text-navy);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .nav-lang-menu button:hover {
+            background: #f0f4f8;
+        }
+
+        .nav-cta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #f4f7fb;
+            padding: 10px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            color: var(--text-navy);
+            transition: background 0.2s;
+            font-size: 16px;
+        }
+
+        .nav-cta:hover {
+            background-color: #e2e8f0;
+        }
+
+        .nav-cta svg {
+            font-size: 20px;
+        }
+
+        @media (max-width: 480px) {
+            .navbar { padding: 0 16px; }
+            .nav-cta { padding: 8px 12px; font-size: 0.85rem; }
+            .nav-logo { font-size: 24px; }
+            .nav-hamburger, .nav-lang-btn { font-size: 20px; }
+        }
+
+        /* =========================================
+           HERO SECTION (Dark Blue)
+           ========================================= */
+        .hero-new {
+            background-color: var(--hero-blue);
+            color: white;
+            text-align: center;
+            padding: 80px 24px 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hero-new h1 {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-weight: 800;
+            margin-bottom: 24px;
+            max-width: 900px;
+        }
+
+        .hero-new h1 .highlight-cyan {
+            color: var(--hero-light-blue);
+        }
+
+        .hero-new p {
+            font-size: clamp(1.1rem, 2vw, 1.3rem);
+            max-width: 800px;
+            margin-bottom: 40px;
+            color: #e0e0e0;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .hero-buttons {
+                flex-direction: row;
+                justify-content: center;
+                max-width: 600px;
+            }
+        }
+
+        .btn-hero {
+            padding: 18px 32px;
+            border-radius: 50px;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease;
+            border: none;
+            width: 100%;
+        }
+
+        .btn-start-free {
+            background-color: white;
+            color: var(--hero-blue);
+        }
+
+        .btn-start-free:hover {
+            background-color: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        .btn-merchant {
+            background-color: #3b5998;
+            color: white;
+            border: 1px solid #4a6cb3;
+        }
+
+        .btn-merchant:hover {
+            background-color: #2d4373;
+            transform: translateY(-2px);
+        }
+
+        /* =========================================
+           MODAL (Merchant Checking) & NEW FLOW
+           ========================================= */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 16px;
+        }
+
+        .modal-overlay.is-open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 24px;
+            padding: 40px 32px;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            text-align: center;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            z-index: 10;
+        }
+
+        .modal-logo {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 24px;
+            font-size: 48px;
+        }
+
+        @keyframes glow {
+            0% { text-shadow: 0 0 5px rgba(0, 161, 224, 0.4), 0 0 10px rgba(0, 161, 224, 0.4); }
+            50% { text-shadow: 0 0 10px rgba(0, 161, 224, 0.8), 0 0 20px rgba(0, 161, 224, 0.8), 0 0 30px rgba(0, 161, 224, 0.6); }
+            100% { text-shadow: 0 0 5px rgba(0, 161, 224, 0.4), 0 0 10px rgba(0, 161, 224, 0.4); }
+        }
+
+        .modal-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #00a1e0;
+            margin-bottom: 16px;
+            animation: glow 2.5s infinite alternate;
+            line-height: 1.3;
+        }
+
+        .modal-desc {
+            font-size: 0.95rem;
+            color: #4A5A75;
+            margin-bottom: 32px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-navy);
+            margin-bottom: 4px;
+        }
+
+        .form-label a {
+            color: var(--accent-blue);
+            text-decoration: underline;
+        }
+
+        .form-sublabel {
+            display: block;
+            font-size: 8px;
+            color: #888;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: var(--font-body);
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 2px rgba(37, 86, 217, 0.2);
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: var(--font-heading);
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background-color: #1a3fa3;
+        }
+
+        .btn-submit:disabled {
+            background-color: #88a4f0;
+            cursor: not-allowed;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Company Info View */
+        .company-info-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        .company-name {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-navy);
+            margin-bottom: 8px;
+        }
+
+        .company-details {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+
+        /* Passkey Box */
+        .passkey-box {
+            background: #e0f2fe;
+            border: 1px dashed #38bdf8;
+            border-radius: 12px;
+            padding: 32px 24px;
+            margin-bottom: 24px;
+        }
+
+        .passkey-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: #0284c7;
+        }
+
+        .passkey-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #0369a1;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        /* Registration Form */
+        .register-form {
+            text-align: left;
+        }
+
+        .register-form h3 {
+            font-size: 1.4rem;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        /* =========================================
+           STACKED CARDS SECTION
+           ========================================= */
+        .stacking-section {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 16px;
+        }
+
+        .card-wrapper {
+            position: sticky;
+            top: calc(var(--header-height) + (var(--index) * var(--strip-height)));
+            z-index: calc(var(--index) + 1);
+            padding-bottom: 24px;
+            transform-origin: top center;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            transform: scale(calc(1 - (var(--index) * 0.02)));
+            opacity: calc(1 - (var(--index) * 0.05));
+        }
+
+        .card-wrapper.is-active {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .card {
+            background: var(--bg-gradient);
+            border-radius: var(--card-radius);
+            padding: 32px 24px;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px -10px rgba(16, 36, 71, 0.3);
+            display: flex;
+            flex-direction: column;
+            min-height: 320px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .card-module {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .card-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        .card h3 {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            margin-bottom: 16px;
+            font-weight: 800;
+        }
+
+        .card p {
+            font-size: 1rem;
+            margin-bottom: 32px;
+            flex-grow: 1;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .card-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: white;
+            color: var(--text-navy);
+            padding: 16px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            width: fit-content;
+            align-self: flex-start;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .card-btn:hover {
+            transform: translateY(-2px);
+            background-color: #f0f4f8;
+        }
+
+        .card-btn svg {
+            width: 16px;
+            height: 16px;
+            margin-left: 12px;
+            stroke: currentColor;
+        }
+
+        /* =========================================
+           RESOURCES SECTION
+           ========================================= */
+        .resources-section {
+            padding: 80px 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+            background: linear-gradient(180deg, #f0f7ff 0%, #ffffff 75%);
+            --resources-navy: #032d60;
+            --resources-blue: #005fb2;
+            --resources-text: #405575;
+            --resources-hover: #014486;
+            color: var(--resources-text);
+        }
+
+        .resources-section .resources-header {
+            max-width: 760px;
+            margin: 0 auto 32px;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .resources-section h2,
+        .resources-section h3,
+        .resources-section h4 {
+            font-family: var(--font-heading, system-ui), sans-serif;
+            color: var(--resources-navy);
+        }
+
+        .resources-section .resources-header h2 {
+            margin: 0 0 14px;
+            font-size: clamp(1.9rem, 4vw, 3.25rem);
+            font-weight: 750;
+            line-height: 1.12;
+            letter-spacing: -0.035em;
+        }
+
+        .resources-section .resources-header h2 span,
+        .resources-section .resources-header p strong {
+            color: var(--resources-blue);
+        }
+
+        .resources-section p {
+            color: var(--resources-text);
+            line-height: 1.65;
+        }
+
+        .resources-section .resources-header p {
+            margin: 0;
+            font-size: clamp(1rem, 2vw, 1.2rem);
+        }
+
+        .resources-panel {
+            background: linear-gradient(135deg, #102447 0%, #2556D9 100%);
+            border-radius: var(--card-radius);
+            padding: 40px;
+            color: white;
+            display: grid;
+            gap: 40px;
+        }
+
+        .resources-text h3 {
+            font-size: 1.8rem;
+            margin-bottom: 16px;
+            color: white;
+        }
+
+        .resources-text p {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 24px;
+        }
+
+        .video-preview {
+            aspect-ratio: 16 / 9;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .play-btn {
+            width: 64px;
+            height: 64px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .play-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+            margin-left: 4px;
+        }
+
+        .integrations {
+            margin-top: 40px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+
+        .pill:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .pill .integration-logo,
+        .pill svg {
+            width: 18px !important;
+            height: 18px !important;
+            flex-shrink: 0;
+        }
+
+        /* =========================================
+           VIDEO CAROUSEL SECTION
+           ========================================= */
+        .video-carousel-section {
+            padding: 80px 16px;
+            background-color: var(--bg-color);
+            overflow: hidden;
+        }
+
+        .video-carousel-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .video-carousel-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .video-carousel-header h2 {
+            font-size: clamp(2rem, 4vw, 2.5rem);
+            margin-bottom: 16px;
+            color: var(--text-navy);
+        }
+
+        .video-carousel-header p {
+            color: #4A5A75;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .carousel-track-container {
+            overflow: hidden;
+            width: 100%;
+            border-radius: var(--card-radius);
+            padding: 10px 0; 
+        }
+
+        .carousel-track {
+            display: flex;
+            transition: transform var(--transition-speed) ease-in-out;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .carousel-item {
+            flex: 0 0 100%;
+            max-width: 100%;
+            display: flex;
+            justify-content: center;
+            transition: opacity 0.3s ease;
+            opacity: 0.4;
+        }
+
+        .carousel-item.active {
+            opacity: 1;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px -10px rgba(16, 36, 71, 0.2);
+            background: #000;
+        }
+
+        .video-wrapper.shorts {
+            aspect-ratio: 9 / 16;
+            max-width: 350px;
+            margin: 0 auto;
+        }
+
+        .video-wrapper.landscape {
+            aspect-ratio: 16 / 9;
+            max-width: 100%;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .carousel-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        .control-btn {
+            background: white;
+            border: 1px solid #D1E0F5;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-navy);
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .control-btn:hover {
+            background: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+        }
+
+        .control-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .control-btn.play-pause {
+            width: 56px;
+            height: 56px;
+        }
+
+        @media (min-width: 768px) {
+            .carousel-item {
+                flex: 0 0 75%;
+                max-width: 75%;
+            }
+            .video-wrapper.landscape {
+                max-width: 800px;
+            }
+            .carousel-item.active .video-wrapper {
+                transform: scale(1);
+            }
+            .carousel-item:not(.active) .video-wrapper {
+                transform: scale(0.95);
+            }
+        }
+
+        /* =========================================
+           LEARNING & COMMUNITY SECTION
+           ========================================= */
+        .learning-community-section {
+            background: linear-gradient(180deg, #102447 0%, #4A2582 100%);
+            padding: 80px 24px;
+            color: white;
+        }
+
+        .learning-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .learning-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .learning-header h2 {
+            font-size: clamp(2rem, 4vw, 2.5rem);
+            margin-bottom: 24px;
+        }
+
+        .learning-pills {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 48px;
+        }
+
+        @media (min-width: 768px) {
+            .learning-pills {
+                flex-direction: row;
+                justify-content: center;
+            }
+        }
+
+        .learning-pill {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: background 0.2s;
+            color: white;
+        }
+
+        .learning-pill:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .learning-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 768px) {
+            .learning-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .learning-card {
+            border-radius: 20px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 280px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .learning-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+        }
+
+        .learning-card-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .learning-card-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            opacity: 0.9;
+        }
+
+        .learning-card h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 24px;
+        }
+
+        .learning-card-icon {
+            align-self: flex-end;
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .learning-card-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .card-trailhead {
+            background: #FFD43B;
+            color: var(--text-navy);
+        }
+        .card-trailhead .learning-card-icon { background: rgba(16, 36, 71, 0.1); fill: var(--text-navy); }
+
+        .card-agentblazer {
+            background: #2556D9;
+            color: white;
+        }
+
+        .card-community {
+            background-image: linear-gradient(to top, rgba(16, 36, 71, 0.95), rgba(16, 36, 71, 0.4)), url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+        }
+
+        .card-slack {
+            background: #36C5F0;
+            color: white;
+        }
+
+        /* =========================================
+           CTA SECTION
+           ========================================= */
+        .cta-section {
+            background: #4A2582;
+            padding: 80px 24px 100px;
+            text-align: center;
+        }
+
+        .cta-section h2 {
+            font-size: clamp(2rem, 4vw, 2.5rem);
+            color: white;
+            margin-bottom: 32px;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            background: white;
+            color: var(--text-navy);
+            padding: 16px 40px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            transition: transform 0.2s ease;
+        }
+
+        .cta-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* =========================================
+           FAQ SECTION
+           ========================================= */
+        .faq-section {
+            background: white;
+            padding: 100px 24px;
+        }
+
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-section h2 {
+            font-size: clamp(2rem, 4vw, 2.5rem);
+            text-align: center;
+            margin-bottom: 48px;
+            color: var(--text-navy);
+        }
+
+        .faq-item {
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .faq-btn {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 0;
+            background: none;
+            border: none;
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-navy);
+            text-align: left;
+            cursor: pointer;
+            gap: 16px;
+        }
+
+        .faq-icon {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #EDF5FF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        .faq-btn[aria-expanded="true"] .faq-icon {
+            background: var(--accent-blue);
+        }
+
+        .faq-btn[aria-expanded="true"] .faq-icon svg {
+            fill: white;
+            transform: rotate(45deg);
+        }
+
+        .faq-icon svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--accent-blue);
+            transition: transform 0.3s ease, fill 0.3s ease;
+        }
+
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+
+        .faq-content-inner {
+            padding-bottom: 24px;
+            color: #4A5A75;
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        .faq-content-inner ul {
+            margin-top: 12px;
+            margin-bottom: 12px;
+            padding-left: 24px;
+        }
+
+        .faq-content-inner li {
+            margin-bottom: 8px;
+        }
+
+        /* =========================================
+           FOOTER
+           ========================================= */
+        .site-footer {
+            background: #0B172A;
+            color: white;
+            padding: 64px 24px 32px;
+            font-size: 0.9rem;
+        }
+
+        .footer-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .footer-top {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            margin-bottom: 48px;
+        }
+
+        .footer-worldwide {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .footer-worldwide svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 24px;
+            list-style: none;
+        }
+
+        .footer-links a {
+            color: #A0AABF;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 24px;
+            color: #A0AABF;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+            .card-wrapper {
+                transform: none !important;
+            }
+            .carousel-track {
+                transition: none !important;
+            }
+            .faq-content {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="nav-left">
+            <button class="nav-hamburger" id="nav-hamburger" aria-label="Open navigation menu" aria-controls="nav-menu" aria-expanded="false">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 16 16"><title>menu-hamburger</title><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m2.75 12.25h10.5m-10.5-4h10.5m-10.5-4h10.5"/></svg>
+            </button>
+            
+            <a href="https://www.salesforce.com" class="nav-logo" aria-label="Salesforce Home">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1.43em" height="1em" viewBox="0.5 0.5 999 699.242"><title>salesforce</title><path fill="#00a1e0" d="M416.224 76.763c32.219-33.57 77.074-54.391 126.682-54.391c65.946 0 123.48 36.772 154.12 91.361c26.626-11.896 56.098-18.514 87.106-18.514c118.94 0 215.368 97.268 215.368 217.247c0 119.993-96.428 217.261-215.368 217.261a213.7 213.7 0 0 1-42.422-4.227c-26.981 48.128-78.397 80.646-137.412 80.646c-24.705 0-48.072-5.706-68.877-15.853c-27.352 64.337-91.077 109.448-165.348 109.448c-77.344 0-143.261-48.939-168.563-117.574c-11.057 2.348-22.513 3.572-34.268 3.572C75.155 585.74.5 510.317.5 417.262c0-62.359 33.542-116.807 83.378-145.937c-10.26-23.608-15.967-49.665-15.967-77.06C67.911 87.25 154.79.5 261.948.5c62.914 0 118.827 29.913 154.276 76.263"/><path fill="#fff" d="M145.196 363.11c-.626 1.637.228 1.979.427 2.263c1.878 1.366 3.786 2.349 5.707 3.444c10.189 5.407 19.81 6.986 29.871 6.986c20.492 0 33.214-10.9 33.214-28.447v-.341c0-16.224-14.358-22.115-27.835-26.37l-1.75-.569c-10.161-3.302-18.927-6.147-18.927-12.836v-.355c0-5.721 5.123-9.934 13.064-9.934c8.823 0 19.297 2.932 26.042 6.66c0 0 1.978 1.281 2.704-.64c.398-1.025 3.814-10.218 4.17-11.214c.384-1.082-.299-1.879-.996-2.306c-7.699-4.682-18.344-7.884-29.358-7.884l-2.049.014c-18.756 0-31.848 11.328-31.848 27.565v.342c0 17.119 14.444 22.669 27.978 26.54l2.177.669c9.862 3.031 18.358 5.635 18.358 12.58v.342c0 6.347-5.521 11.071-14.43 11.071c-3.458 0-14.487-.071-26.398-7.6c-1.438-.84-2.277-1.451-3.387-2.12c-.583-.37-2.049-1.011-2.689.925zm299.998 0c-.626 1.637.228 1.979.427 2.263c1.878 1.366 3.786 2.349 5.706 3.444c10.189 5.407 19.811 6.986 29.871 6.986c20.492 0 33.215-10.9 33.215-28.447v-.341c0-16.224-14.359-22.115-27.836-26.37l-1.75-.569c-10.161-3.302-18.928-6.147-18.928-12.836v-.355c0-5.721 5.123-9.934 13.064-9.934c8.823 0 19.297 2.932 26.043 6.66c0 0 1.978 1.281 2.703-.64c.398-1.025 3.814-10.218 4.17-11.214c.385-1.082-.299-1.879-.996-2.306c-7.699-4.682-18.344-7.884-29.358-7.884l-2.05.014c-18.756 0-31.848 11.328-31.848 27.565v.342c0 17.119 14.444 22.669 27.978 26.54l2.177.669c9.862 3.031 18.373 5.635 18.373 12.58v.342c0 6.347-5.536 11.071-14.445 11.071c-3.457 0-14.486-.071-26.397-7.6c-1.438-.84-2.291-1.423-3.372-2.12c-.371-.242-2.107-.911-2.705.925zm204.801-34.37c0 9.919-1.85 17.731-5.493 23.253c-3.601 5.465-9.051 8.126-16.649 8.126c-7.613 0-13.035-2.647-16.579-8.126c-3.587-5.507-5.407-13.334-5.407-23.253c0-9.904 1.82-17.703 5.407-23.168c3.544-5.407 8.966-8.04 16.579-8.04c7.599 0 13.049 2.633 16.664 8.04c3.629 5.464 5.478 13.263 5.478 23.168m17.106-18.386c-1.68-5.679-4.298-10.688-7.784-14.857c-3.487-4.184-7.898-7.542-13.136-9.99c-5.223-2.433-11.398-3.671-18.328-3.671c-6.945 0-13.121 1.238-18.344 3.671c-5.237 2.448-9.648 5.807-13.149 9.99c-3.472 4.184-6.091 9.193-7.784 14.857c-1.665 5.649-2.505 11.825-2.505 18.386s.84 12.751 2.505 18.386c1.693 5.664 4.298 10.674 7.799 14.857c3.486 4.184 7.912 7.528 13.135 9.904c5.236 2.377 11.398 3.586 18.344 3.586c6.93 0 13.092-1.209 18.328-3.586c5.223-2.376 9.648-5.721 13.136-9.904c3.486-4.17 6.104-9.179 7.784-14.857c1.68-5.649 2.519-11.84 2.519-18.386s-.841-12.737-2.52-18.386m140.467 47.116c-.569-1.665-2.177-1.039-2.177-1.039c-2.49.954-5.138 1.836-7.955 2.277c-2.861.44-6.006.669-9.379.669c-8.281 0-14.856-2.462-19.566-7.329c-4.725-4.867-7.372-12.736-7.344-23.381c.029-9.691 2.362-16.978 6.561-22.527c4.17-5.521 10.517-8.354 18.984-8.354c7.059 0 12.438.811 18.072 2.59c0 0 1.352.583 1.992-1.181c1.494-4.156 2.604-7.13 4.198-11.698c.456-1.295-.654-1.85-1.053-2.007c-2.22-.868-7.457-2.276-11.413-2.874c-3.7-.569-8.026-.868-12.836-.868c-7.188 0-13.591 1.224-19.069 3.672c-5.465 2.433-10.104 5.791-13.775 9.976c-3.672 4.184-6.461 9.192-8.325 14.856c-1.85 5.649-2.789 11.854-2.789 18.415c0 14.188 3.828 25.657 11.385 34.054c7.57 8.425 18.941 12.708 33.77 12.708c8.766 0 17.76-1.778 24.221-4.326c0 0 1.238-.598.697-2.034zm29.929-38.232c.811-5.507 2.334-10.09 4.682-13.661c3.544-5.422 8.951-8.396 16.551-8.396s12.623 2.988 16.223 8.396c2.391 3.571 3.43 8.354 3.843 13.661zm57.592-12.111c-1.451-5.479-5.052-11.015-7.414-13.548c-3.729-4.013-7.371-6.816-10.986-8.382c-4.725-2.021-10.389-3.358-16.593-3.358c-7.229 0-13.79 1.21-19.112 3.714c-5.336 2.505-9.818 5.921-13.334 10.176c-3.516 4.24-6.162 9.292-7.842 15.027c-1.693 5.707-2.547 11.926-2.547 18.485c0 6.675.883 12.894 2.633 18.486c1.765 5.636 4.582 10.602 8.396 14.714c3.799 4.142 8.695 7.387 14.558 9.648c5.821 2.249 12.894 3.416 21.019 3.401c16.722-.057 25.53-3.785 29.159-5.792c.641-.355 1.253-.981.483-2.774l-3.785-10.603c-.568-1.579-2.177-.996-2.177-.996c-4.142 1.537-10.032 4.298-23.766 4.27c-8.979-.014-15.64-2.661-19.81-6.803c-4.283-4.24-6.375-10.474-6.745-19.268l57.905.057s1.522-.028 1.68-1.509c.057-.624 1.993-11.895-1.722-24.945m-521.327 12.111c.825-5.507 2.334-10.09 4.682-13.661c3.543-5.422 8.951-8.396 16.55-8.396s12.623 2.988 16.237 8.396c2.376 3.571 3.415 8.354 3.828 13.661zm57.577-12.111c-1.451-5.479-5.037-11.015-7.399-13.548c-3.729-4.013-7.372-6.816-10.986-8.382c-4.725-2.021-10.388-3.358-16.593-3.358c-7.215 0-13.79 1.21-19.112 3.714c-5.336 2.505-9.819 5.921-13.334 10.176c-3.515 4.24-6.162 9.292-7.841 15.027c-1.679 5.707-2.547 11.926-2.547 18.485c0 6.675.882 12.894 2.633 18.486c1.765 5.636 4.583 10.602 8.396 14.714c3.8 4.142 8.695 7.387 14.558 9.648c5.821 2.249 12.893 3.416 21.019 3.401c16.721-.057 25.53-3.785 29.159-5.792c.641-.355 1.252-.981.484-2.774l-3.771-10.603c-.584-1.579-2.191-.996-2.191-.996c-4.141 1.537-10.019 4.298-23.78 4.27c-8.965-.014-15.625-2.661-19.795-6.803c-4.284-4.24-6.375-10.474-6.746-19.268l57.905.057s1.522-.028 1.679-1.509c.055-.624 1.99-11.895-1.738-24.945m-182.738 50.026c-2.263-1.808-2.576-2.263-3.344-3.43c-1.139-1.779-1.722-4.312-1.722-7.528c0-5.095 1.679-8.752 5.166-11.214c-.042.015 4.981-4.34 16.792-4.184c8.296.114 15.71 1.338 15.71 1.338v26.327h.014s-7.357 1.579-15.639 2.077c-11.783.712-17.02-3.4-16.977-3.386m23.039-40.686c-2.348-.171-5.394-.271-9.037-.271c-4.966 0-9.762.626-14.259 1.836c-4.525 1.209-8.595 3.103-12.096 5.606a27.9 27.9 0 0 0-8.396 9.549c-2.049 3.814-3.088 8.311-3.088 13.349c0 5.123.882 9.577 2.647 13.221c1.765 3.657 4.312 6.702 7.556 9.051c3.216 2.348 7.187 4.069 11.797 5.108c4.54 1.039 9.691 1.565 15.327 1.565c5.934 0 11.854-.483 17.589-1.466c5.678-.968 12.651-2.377 14.586-2.817a146 146 0 0 0 4.056-1.039c1.438-.355 1.324-1.893 1.324-1.893l-.029-52.952c0-11.613-3.102-20.223-9.207-25.559c-6.077-5.322-15.028-8.013-26.597-8.013c-4.341 0-11.328.599-15.512 1.438c0 0-12.651 2.448-17.86 6.518c0 0-1.138.712-.512 2.306l4.099 11.015c.512 1.423 1.893.939 1.893.939s.441-.171.954-.47c11.143-6.062 25.231-5.877 25.231-5.877c6.262 0 11.072 1.252 14.316 3.742c3.159 2.419 4.767 6.076 4.767 13.789v2.448a210 210 0 0 0-9.549-1.123m467.029-29.836c.44-1.31-.484-1.936-.869-2.078c-.981-.384-5.905-1.423-9.705-1.665c-7.271-.441-11.312.783-14.928 2.405c-3.586 1.622-7.57 4.24-9.791 7.215v-7.044c0-.982-.697-1.765-1.665-1.765h-14.843c-.967 0-1.664.782-1.664 1.765v86.366c0 .968.797 1.765 1.764 1.765h15.213a1.76 1.76 0 0 0 1.75-1.765v-43.147c0-5.792.641-11.569 1.922-15.198c1.252-3.587 2.96-6.461 5.066-8.525c2.12-2.049 4.525-3.486 7.158-4.297c2.689-.826 5.663-1.096 7.77-1.096c3.031 0 6.361.782 6.361.782c1.109.128 1.736-.555 2.105-1.565c.997-2.647 3.815-10.574 4.356-12.153"/><path fill="#fff" d="M595.874 246.603c-1.85-.569-3.529-.954-5.721-1.366c-2.221-.398-4.867-.598-7.869-.598c-10.475 0-18.729 2.96-24.52 8.794c-5.764 5.807-9.678 14.644-11.642 26.271l-.712 3.913h-13.148s-1.594-.057-1.936 1.68l-2.148 12.053c-.157 1.139.342 1.864 1.878 1.864h12.794l-12.979 72.463c-1.011 5.835-2.178 10.631-3.473 14.273c-1.267 3.587-2.504 6.276-4.041 8.24c-1.48 1.879-2.875 3.273-5.295 4.084c-1.992.669-4.297.982-6.816.982c-1.395 0-3.258-.229-4.639-.513c-1.366-.271-2.092-.569-3.131-1.011c0 0-1.494-.568-2.092.926c-.47 1.238-3.885 10.615-4.298 11.769c-.398 1.152.171 2.049.896 2.319c1.708.598 2.974.996 5.294 1.551c3.217.755 5.934.797 8.481.797c5.322 0 10.189-.754 14.217-2.205c4.042-1.466 7.57-4.014 10.701-7.457c3.373-3.729 5.493-7.628 7.515-12.964c2.006-5.266 3.729-11.812 5.094-19.439l13.05-73.815h19.069s1.607.057 1.936-1.693l2.162-12.039c.143-1.152-.341-1.864-1.893-1.864h-18.514c.1-.412.939-6.931 3.06-13.063c.911-2.604 2.618-4.725 4.056-6.177c1.424-1.423 3.06-2.433 4.854-3.017c1.835-.598 3.928-.882 6.219-.882c1.736 0 3.457.199 4.752.469c1.793.385 2.49.584 2.961.727c1.893.569 2.148.014 2.519-.896l4.426-12.153c.455-1.312-.669-1.867-1.067-2.023m-258.68 125.231c0 .968-.697 1.751-1.665 1.751h-15.355c-.968 0-1.651-.783-1.651-1.751v-123.58c0-.967.683-1.75 1.651-1.75h15.355c.968 0 1.665.783 1.665 1.75z"/></svg>
+            </a>
+        </div>
+
+        <div class="nav-right">
+            <div class="nav-lang-container">
+                <button class="nav-lang-btn" id="nav-lang-btn" aria-label="Select Language" aria-haspopup="true" aria-expanded="false" aria-controls="nav-lang-menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="#6b7caf"><title fill="#6b7caf">twotone-language</title><path fill="#6b7caf" d="M5.08 8h2.95c.32-1.25.78-2.45 1.38-3.56c-1.84.63-3.37 1.9-4.33 3.56m2.42 4c0-.68.06-1.34.14-2H4.26c-.16.64-.26 1.31-.26 2s.1 1.36.26 2h3.38c-.08-.66-.14-1.32-.14-2m-2.42 4a8 8 0 0 0 4.33 3.56A15.7 15.7 0 0 1 8.03 16zM12 4.04c-.83 1.2-1.48 2.53-1.91 3.96h3.82c-.43-1.43-1.08-2.76-1.91-3.96M18.92 8a8.03 8.03 0 0 0-4.33-3.56c.6 1.11 1.06 2.31 1.38 3.56zM12 19.96c.83-1.2 1.48-2.53 1.91-3.96h-3.82c.43 1.43 1.08 2.76 1.91 3.96m2.59-.4A8.03 8.03 0 0 0 18.92 16h-2.95a15.7 15.7 0 0 1-1.38 3.56M19.74 10h-3.38c.08.66.14 1.32.14 2s-.06 1.34-.14 2h3.38c.16-.64.26-1.31.26-2s-.1-1.36-.26-2M9.66 10c-.09.65-.16 1.32-.16 2s.07 1.34.16 2h4.68c.09-.66.16-1.32.16-2s-.07-1.35-.16-2z" opacity=".3"/><path fill="#6b7caf" d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2m6.93 6h-2.95a15.7 15.7 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8M12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96M4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A8 8 0 0 1 5.08 16m2.95-8H5.08a8 8 0 0 1 4.33-3.56A15.7 15.7 0 0 0 8.03 8M12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96M14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2m.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56M16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2z"/></svg>
+                </button>
+                <div class="nav-lang-menu" id="nav-lang-menu" role="menu">
+                    <button role="menuitem">English</button>
+                    <button role="menuitem">Bahasa Melayu</button>
+                    <button role="menuitem">Español</button>
+                </div>
+            </div>
+
+            <a href="https://www.salesforce.com" class="nav-cta">
+                Get Started
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 32 32" fill="#267de7"><title fill="#267de7">right-round</title><path fill="#267de7" d="M16 3C8.832 3 3 8.832 3 16s5.832 13 13 13s13-5.832 13-13S23.168 3 16 3m0 2c6.087 0 11 4.913 11 11s-4.913 11-11 11S5 22.087 5 16S9.913 5 16 5m.72 4.594L15.28 11l4 4H9v2h10.28l-4 4l1.44 1.406l5.686-5.687l.72-.72l-.72-.72l-5.687-5.686z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <main style="padding-top: var(--header-height);">
+        <!-- HERO SECTION -->
+        <section class="hero-new">
+            <h1>Get started with the <br><span class="highlight-cyan">#1 AI CRM</span></h1>
+            <p>Your agents, your team, your data — working together so every customer interaction reflects your business at its best.</p>
+            
+            <div class="hero-buttons">
+                <a href="https://www.salesforce.com" class="btn-hero btn-start-free">Start for free</a>
+                <button id="btn-open-merchant" class="btn-hero btn-merchant">Merchant Checking</button>
+            </div>
+        </section>
+
+        <!-- STACKED CARDS SECTION -->
+        <section class="stacking-section" id="stacking-container"></section>
+
+        <!-- RESOURCES SECTION -->
+        <section class="resources-section">
+             <div class="resources-header">
+                  <h2>Explore <span>guides and integrations</span></h2>
+                  <p>Connect <strong>Salesforce</strong> with the tools you already use.</p>
+           </div>
+
+            <div class="resources-panel">
+                <div class="resources-text">
+                    <span style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #88B4FF; font-weight: 600;">Headless Toolkit</span>
+                    <h3 style="margin-top: 8px;">Bring Salesforce to every agent, app, and experience</h3>
+                    <p>Make your system available wherever users build and work, grounded in your business logic.</p>
+                    <a href="https://www.salesforce.com" class="card-btn" style="background: white; color: var(--text-navy);">View Guide</a>
+                </div>
+                
+                <div>
+                    <div class="video-preview" id="video-container">
+                        <button class="play-btn" aria-label="Play video">
+                            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
+                    </div>
+                    <div class="integrations" id="integrations-container"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIDEO CAROUSEL SECTION -->
+        <section class="video-carousel-section" id="video-carousel-section">
+            <div class="video-carousel-container">
+                <div class="video-carousel-header">
+                    <h2>Video & Demo</h2>
+                    <p>See for yourself how Salesforce works in action.</p>
+                </div>
+
+                <div class="carousel-track-container">
+                    <div class="carousel-track" id="carousel-track"></div>
+                </div>
+
+                <div class="carousel-controls">
+                    <button class="control-btn" id="btn-prev" aria-label="Previous Video">
+                        <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                    </button>
+                    <button class="control-btn play-pause" id="btn-play-pause" aria-label="Pause Carousel">
+                        <svg id="icon-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                        <svg id="icon-play" style="display:none;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                    <button class="control-btn" id="btn-next" aria-label="Next Video">
+                        <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- LEARNING & COMMUNITY SECTION -->
+        <section class="learning-community-section">
+            <div class="learning-container">
+                <div class="learning-header">
+                    <h2>Explore Agentic AI resources</h2>
+                    <div class="learning-pills">
+                        <a href="https://www.salesforce.com" class="learning-pill">Learn new skills</a>
+                        <a href="https://www.salesforce.com" class="learning-pill">Attend an event</a>
+                        <a href="https://www.salesforce.com" class="learning-pill">See what's new</a>
+                    </div>
+                </div>
+
+                <div class="learning-grid">
+                    <!-- Kad 1: Trailhead -->
+                    <a href="https://trailhead.salesforce.com" class="learning-card card-trailhead">
+                        <div class="learning-card-content">
+                            <div class="learning-card-label">Trailhead</div>
+                            <h3>Build your Agentforce skills</h3>
+                        </div>
+                        <div class="learning-card-icon">
+                            <svg viewBox="0 0 24 24"><path d="M7 17l9.2-9.2M17 17V7H7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                        </div>
+                    </a>
+
+                    <!-- Kad 2: Agentblazer -->
+                    <a href="https://trailhead.salesforce.com/agentblazer" class="learning-card card-agentblazer">
+                        <div class="learning-card-content">
+                            <div class="learning-card-label">Agentblazer</div>
+                            <h3>Explore Agentblazer learning paths</h3>
+                        </div>
+                        <div class="learning-card-icon">
+                            <svg viewBox="0 0 24 24"><path d="M7 17l9.2-9.2M17 17V7H7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                        </div>
+                    </a>
+
+                    <!-- Kad 3: Trailblazer Community -->
+                    <a href="https://trailhead.salesforce.com/en/trailblazercommunity" class="learning-card card-community">
+                        <div class="learning-card-content">
+                            <div class="learning-card-label">Trailblazer Community</div>
+                            <h3>Connect with customers, partners and experts</h3>
+                        </div>
+                        <div class="learning-card-icon">
+                            <svg viewBox="0 0 24 24"><path d="M7 17l9.2-9.2M17 17V7H7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                        </div>
+                    </a>
+
+                    <!-- Kad 4: Slack Community -->
+                    <a href="http://sfdc.co/agentblazer" class="learning-card card-slack">
+                        <div class="learning-card-content">
+                            <div class="learning-card-label">Slack Community</div>
+                            <h3>Explore the Agentblazer community in Slack</h3>
+                        </div>
+                        <div class="learning-card-icon">
+                            <svg viewBox="0 0 24 24"><path d="M7 17l9.2-9.2M17 17V7H7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA SECTION -->
+        <section class="cta-section">
+            <h2>Get started with Salesforce CRM</h2>
+            <a href="https://www.salesforce.com" class="cta-btn">Start a free trial</a>
+        </section>
+
+        <!-- FAQ SECTION -->
+        <section class="faq-section">
+            <div class="faq-container">
+                <h2>Frequently Asked Questions</h2>
+                <div id="faq-accordion"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-top">
+                <a href="https://www.salesforce.com" class="footer-worldwide">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                    Worldwide
+                </a>
+                
+                <ul class="footer-links">
+                    <li><a href="https://www.salesforce.com/company/legal">Legal</a></li>
+                    <li><a href="https://www.salesforce.com">Terms of Service</a></li>
+                    <li><a href="https://www.salesforce.com">Privacy Information</a></li>
+                    <li><a href="https://www.salesforce.com">Responsible Disclosure</a></li>
+                    <li><a href="https://www.salesforce.com">Trust</a></li>
+                    <li><a href="https://www.salesforce.com">Contact</a></li>
+                    <li><a href="https://www.salesforce.com">Cookie Preferences</a></li>
+                    <li><a href="https://www.salesforce.com">Your Privacy Choices</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-bottom">
+                <span>© Copyright 2026 Salesforce, Inc. All rights reserved.</span>
+                <span> Various trademarks held by their respective owners. Salesforce.com Singapore Pte Ltd. 5 Temasek Boulevard #13-01 Suntec Tower 5 Singapore 038985</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================================
+         MODAL: MERCHANT FLOW (UPDATED)
+         ========================================= -->
+    <div class="modal-overlay" id="merchant-modal">
+        <div class="modal-content">
+            <button class="modal-close" id="btn-close-modal" aria-label="Close modal">&times;</button>
+            
+            <div class="modal-logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1.43em" height="1em" viewBox="0.5 0.5 999 699.242"><title>salesforce</title><path fill="#00a1e0" d="M416.224 76.763c32.219-33.57 77.074-54.391 126.682-54.391c65.946 0 123.48 36.772 154.12 91.361c26.626-11.896 56.098-18.514 87.106-18.514c118.94 0 215.368 97.268 215.368 217.247c0 119.993-96.428 217.261-215.368 217.261a213.7 213.7 0 0 1-42.422-4.227c-26.981 48.128-78.397 80.646-137.412 80.646c-24.705 0-48.072-5.706-68.877-15.853c-27.352 64.337-91.077 109.448-165.348 109.448c-77.344 0-143.261-48.939-168.563-117.574c-11.057 2.348-22.513 3.572-34.268 3.572C75.155 585.74.5 510.317.5 417.262c0-62.359 33.542-116.807 83.378-145.937c-10.26-23.608-15.967-49.665-15.967-77.06C67.911 87.25 154.79.5 261.948.5c62.914 0 118.827 29.913 154.276 76.263"/><path fill="#fff" d="M145.196 363.11c-.626 1.637.228 1.979.427 2.263c1.878 1.366 3.786 2.349 5.707 3.444c10.189 5.407 19.81 6.986 29.871 6.986c20.492 0 33.214-10.9 33.214-28.447v-.341c0-16.224-14.358-22.115-27.835-26.37l-1.75-.569c-10.161-3.302-18.927-6.147-18.927-12.836v-.355c0-5.721 5.123-9.934 13.064-9.934c8.823 0 19.297 2.932 26.042 6.66c0 0 1.978 1.281 2.704-.64c.398-1.025 3.814-10.218 4.17-11.214c.384-1.082-.299-1.879-.996-2.306c-7.699-4.682-18.344-7.884-29.358-7.884l-2.049.014c-18.756 0-31.848 11.328-31.848 27.565v.342c0 17.119 14.444 22.669 27.978 26.54l2.177.669c9.862 3.031 18.358 5.635 18.358 12.58v.342c0 6.347-5.521 11.071-14.43 11.071c-3.458 0-14.487-.071-26.398-7.6c-1.438-.84-2.277-1.451-3.387-2.12c-.583-.37-2.049-1.011-2.689.925zm299.998 0c-.626 1.637.228 1.979.427 2.263c1.878 1.366 3.786 2.349 5.706 3.444c10.189 5.407 19.811 6.986 29.871 6.986c20.492 0 33.215-10.9 33.215-28.447v-.341c0-16.224-14.359-22.115-27.836-26.37l-1.75-.569c-10.161-3.302-18.928-6.147-18.928-12.836v-.355c0-5.721 5.123-9.934 13.064-9.934c8.823 0 19.297 2.932 26.043 6.66c0 0 1.978 1.281 2.703-.64c.398-1.025 3.814-10.218 4.17-11.214c.385-1.082-.299-1.879-.996-2.306c-7.699-4.682-18.344-7.884-29.358-7.884l-2.05.014c-18.756 0-31.848 11.328-31.848 27.565v.342c0 17.119 14.444 22.669 27.978 26.54l2.177.669c9.862 3.031 18.373 5.635 18.373 12.58v.342c0 6.347-5.536 11.071-14.445 11.071c-3.457 0-14.486-.071-26.397-7.6c-1.438-.84-2.291-1.423-3.372-2.12c-.371-.242-2.107-.911-2.705.925zm204.801-34.37c0 9.919-1.85 17.731-5.493 23.253c-3.601 5.465-9.051 8.126-16.649 8.126c-7.613 0-13.035-2.647-16.579-8.126c-3.587-5.507-5.407-13.334-5.407-23.253c0-9.904 1.82-17.703 5.407-23.168c3.544-5.407 8.966-8.04 16.579-8.04c7.599 0 13.049 2.633 16.664 8.04c3.629 5.464 5.478 13.263 5.478 23.168m17.106-18.386c-1.68-5.679-4.298-10.688-7.784-14.857c-3.487-4.184-7.898-7.542-13.136-9.99c-5.223-2.433-11.398-3.671-18.328-3.671c-6.945 0-13.121 1.238-18.344 3.671c-5.237 2.448-9.648 5.807-13.149 9.99c-3.472 4.184-6.091 9.193-7.784 14.857c-1.665 5.649-2.505 11.825-2.505 18.386s.84 12.751 2.505 18.386c1.693 5.664 4.298 10.674 7.799 14.857c3.486 4.184 7.912 7.528 13.135 9.904c5.236 2.377 11.398 3.586 18.344 3.586c6.93 0 13.092-1.209 18.328-3.586c5.223-2.376 9.648-5.721 13.136-9.904c3.486-4.17 6.104-9.179 7.784-14.857c1.68-5.649 2.519-11.84 2.519-18.386s-.841-12.737-2.52-18.386m140.467 47.116c-.569-1.665-2.177-1.039-2.177-1.039c-2.49.954-5.138 1.836-7.955 2.277c-2.861.44-6.006.669-9.379.669c-8.281 0-14.856-2.462-19.566-7.329c-4.725-4.867-7.372-12.736-7.344-23.381c.029-9.691 2.362-16.978 6.561-22.527c4.17-5.521 10.517-8.354 18.984-8.354c7.059 0 12.438.811 18.072 2.59c0 0 1.352.583 1.992-1.181c1.494-4.156 2.604-7.13 4.198-11.698c.456-1.295-.654-1.85-1.053-2.007c-2.22-.868-7.457-2.276-11.413-2.874c-3.7-.569-8.026-.868-12.836-.868c-7.188 0-13.591 1.224-19.069 3.672c-5.465 2.433-10.104 5.791-13.775 9.976c-3.672 4.184-6.461 9.192-8.325 14.856c-1.85 5.649-2.789 11.854-2.789 18.415c0 14.188 3.828 25.657 11.385 34.054c7.57 8.425 18.941 12.708 33.77 12.708c8.766 0 17.76-1.778 24.221-4.326c0 0 1.238-.598.697-2.034zm29.929-38.232c.811-5.507 2.334-10.09 4.682-13.661c3.544-5.422 8.951-8.396 16.551-8.396s12.623 2.988 16.223 8.396c2.391 3.571 3.43 8.354 3.843 13.661zm57.592-12.111c-1.451-5.479-5.052-11.015-7.414-13.548c-3.729-4.013-7.371-6.816-10.986-8.382c-4.725-2.021-10.389-3.358-16.593-3.358c-7.229 0-13.79 1.21-19.112 3.714c-5.336 2.505-9.818 5.921-13.334 10.176c-3.516 4.24-6.162 9.292-7.842 15.027c-1.693 5.707-2.547 11.926-2.547 18.485c0 6.675.883 12.894 2.633 18.486c1.765 5.636 4.582 10.602 8.396 14.714c3.799 4.142 8.695 7.387 14.558 9.648c5.821 2.249 12.894 3.416 21.019 3.401c16.722-.057 25.53-3.785 29.159-5.792c.641-.355 1.253-.981.483-2.774l-3.785-10.603c-.568-1.579-2.177-.996-2.177-.996c-4.142 1.537-10.032 4.298-23.766 4.27c-8.979-.014-15.64-2.661-19.81-6.803c-4.283-4.24-6.375-10.474-6.745-19.268l57.905.057s1.522-.028 1.68-1.509c.057-.624 1.993-11.895-1.722-24.945m-521.327 12.111c.825-5.507 2.334-10.09 4.682-13.661c3.543-5.422 8.951-8.396 16.55-8.396s12.623 2.988 16.237 8.396c2.376 3.571 3.415 8.354 3.828 13.661zm57.577-12.111c-1.451-5.479-5.037-11.015-7.399-13.548c-3.729-4.013-7.372-6.816-10.986-8.382c-4.725-2.021-10.388-3.358-16.593-3.358c-7.215 0-13.79 1.21-19.112 3.714c-5.336 2.505-9.819 5.921-13.334 10.176c-3.515 4.24-6.162 9.292-7.841 15.027c-1.679 5.707-2.547 11.926-2.547 18.485c0 6.675.882 12.894 2.633 18.486c1.765 5.636 4.583 10.602 8.396 14.714c3.8 4.142 8.695 7.387 14.558 9.648c5.821 2.249 12.893 3.416 21.019 3.401c16.721-.057 25.53-3.785 29.159-5.792c.641-.355 1.252-.981.484-2.774l-3.771-10.603c-.584-1.579-2.191-.996-2.191-.996c-4.141 1.537-10.019 4.298-23.78 4.27c-8.965-.014-15.625-2.661-19.795-6.803c-4.284-4.24-6.375-10.474-6.746-19.268l57.905.057s1.522-.028 1.679-1.509c.055-.624 1.99-11.895-1.738-24.945m-182.738 50.026c-2.263-1.808-2.576-2.263-3.344-3.43c-1.139-1.779-1.722-4.312-1.722-7.528c0-5.095 1.679-8.752 5.166-11.214c-.042.015 4.981-4.34 16.792-4.184c8.296.114 15.71 1.338 15.71 1.338v26.327h.014s-7.357 1.579-15.639 2.077c-11.783.712-17.02-3.4-16.977-3.386m23.039-40.686c-2.348-.171-5.394-.271-9.037-.271c-4.966 0-9.762.626-14.259 1.836c-4.525 1.209-8.595 3.103-12.096 5.606a27.9 27.9 0 0 0-8.396 9.549c-2.049 3.814-3.088 8.311-3.088 13.349c0 5.123.882 9.577 2.647 13.221c1.765 3.657 4.312 6.702 7.556 9.051c3.216 2.348 7.187 4.069 11.797 5.108c4.54 1.039 9.691 1.565 15.327 1.565c5.934 0 11.854-.483 17.589-1.466c5.678-.968 12.651-2.377 14.586-2.817a146 146 0 0 0 4.056-1.039c1.438-.355 1.324-1.893 1.324-1.893l-.029-52.952c0-11.613-3.102-20.223-9.207-25.559c-6.077-5.322-15.028-8.013-26.597-8.013c-4.341 0-11.328.599-15.512 1.438c0 0-12.651 2.448-17.86 6.518c0 0-1.138.712-.512 2.306l4.099 11.015c.512 1.423 1.893.939 1.893.939s.441-.171.954-.47c11.143-6.062 25.231-5.877 25.231-5.877c6.262 0 11.072 1.252 14.316 3.742c3.159 2.419 4.767 6.076 4.767 13.789v2.448a210 210 0 0 0-9.549-1.123m467.029-29.836c.44-1.31-.484-1.936-.869-2.078c-.981-.384-5.905-1.423-9.705-1.665c-7.271-.441-11.312.783-14.928 2.405c-3.586 1.622-7.57 4.24-9.791 7.215v-7.044c0-.982-.697-1.765-1.665-1.765h-14.843c-.967 0-1.664.782-1.664 1.765v86.366c0 .968.797 1.765 1.764 1.765h15.213a1.76 1.76 0 0 0 1.75-1.765v-43.147c0-5.792.641-11.569 1.922-15.198c1.252-3.587 2.96-6.461 5.066-8.525c2.12-2.049 4.525-3.486 7.158-4.297c2.689-.826 5.663-1.096 7.77-1.096c3.031 0 6.361.782 6.361.782c1.109.128 1.736-.555 2.105-1.565c.997-2.647 3.815-10.574 4.356-12.153"/><path fill="#fff" d="M595.874 246.603c-1.85-.569-3.529-.954-5.721-1.366c-2.221-.398-4.867-.598-7.869-.598c-10.475 0-18.729 2.96-24.52 8.794c-5.764 5.807-9.678 14.644-11.642 26.271l-.712 3.913h-13.148s-1.594-.057-1.936 1.68l-2.148 12.053c-.157 1.139.342 1.864 1.878 1.864h12.794l-12.979 72.463c-1.011 5.835-2.178 10.631-3.473 14.273c-1.267 3.587-2.504 6.276-4.041 8.24c-1.48 1.879-2.875 3.273-5.295 4.084c-1.992.669-4.297.982-6.816.982c-1.395 0-3.258-.229-4.639-.513c-1.366-.271-2.092-.569-3.131-1.011c0 0-1.494-.568-2.092.926c-.47 1.238-3.885 10.615-4.298 11.769c-.398 1.152.171 2.049.896 2.319c1.708.598 2.974.996 5.294 1.551c3.217.755 5.934.797 8.481.797c5.322 0 10.189-.754 14.217-2.205c4.042-1.466 7.57-4.014 10.701-7.457c3.373-3.729 5.493-7.628 7.515-12.964c2.006-5.266 3.729-11.812 5.094-19.439l13.05-73.815h19.069s1.607.057 1.936-1.693l2.162-12.039c.143-1.152-.341-1.864-1.893-1.864h-18.514c.1-.412.939-6.931 3.06-13.063c.911-2.604 2.618-4.725 4.056-6.177c1.424-1.423 3.06-2.433 4.854-3.017c1.835-.598 3.928-.882 6.219-.882c1.736 0 3.457.199 4.752.469c1.793.385 2.49.584 2.961.727c1.893.569 2.148.014 2.519-.896l4.426-12.153c.455-1.312-.669-1.867-1.067-2.023m-258.68 125.231c0 .968-.697 1.751-1.665 1.751h-15.355c-.968 0-1.651-.783-1.651-1.751v-123.58c0-.967.683-1.75 1.651-1.75h15.355c.968 0 1.665.783 1.665 1.75z"/></svg>
+            </div>
+
+            <!-- VIEW 1: INPUT MERCHANT ID -->
+            <div id="view-input">
+                <h2 class="modal-title">Welcome back to Salesforce Merchant-Side</h2>
+                <p class="modal-desc">Please enter the information provided by your supervisor below to continue.</p>
+
+                <form id="merchant-form" onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label for="merchant-id" class="form-label">
+                            MERCHANT ID* <a href="https://www.salesforce.com" target="_blank">(info)</a>
+                        </label>
+                        <span class="form-sublabel">*size small around 8px - (Please enter in this field)-english</span>
+                        <input type="text" id="merchant-id" class="form-input" placeholder="Enter Merchant ID" required>
+                    </div>
+                    <button type="submit" id="btn-next-merchant" class="btn-submit">Next</button>
+                </form>
+            </div>
+
+            <!-- VIEW 2: COMPANY INFO (Hidden initially) -->
+            <div id="view-company" style="display: none;">
+                <h2 class="modal-title">Merchant Verified</h2>
+                <p class="modal-desc">We have successfully verified your Merchant ID. Please review the details below.</p>
+                
+                <div class="company-info-box">
+                    <div class="company-name" id="display-company-name">Acme Corporation</div>
+                    <div class="company-details" id="display-company-id">Merchant ID: MERCHANT-123</div>
+                    <div class="company-details">Location: San Francisco, CA</div>
+                    <div class="company-details">Status: Active Verified Partner</div>
+                </div>
+
+                <button type="button" id="btn-continue-company" class="btn-submit">Continue</button>
+            </div>
+
+            <!-- VIEW 3: PASSKEY ACCESS (Hidden initially) -->
+            <div id="view-passkey" style="display: none;">
+                <h2 class="modal-title" style="font-size: 1.3rem;">PASSKEY ACCESS</h2>
+                <p class="modal-desc">Use your device to authenticate securely and proceed to registration.</p>
+                
+                <div class="passkey-box">
+                    <div class="passkey-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    </div>
+                    <div class="passkey-title">Secure Authentication</div>
+                    <p style="font-size: 0.85rem; color: #0369a1;">Tap below to verify your identity using biometrics or your device passkey.</p>
+                </div>
+
+                <button type="button" id="btn-continue-passkey" class="btn-submit">Continue</button>
+            </div>
+
+            <!-- VIEW 4: FINAL LOADING (Hidden initially) -->
+            <div id="view-final-loading" style="display: none; padding: 40px 0;">
+                <div class="spinner" style="width: 48px; height: 48px; border-width: 4px; border-top-color: var(--accent-blue); margin: 0 auto 24px;"></div>
+                <h3 style="font-size: 1.2rem; color: var(--text-navy);">Authenticating...</h3>
+                <p style="color: #666; font-size: 0.9rem;">Preparing your registration form.</p>
+            </div>
+
+            <!-- VIEW 5: REGISTRATION FORM (Hidden initially) -->
+            <div id="view-register" style="display: none;">
+                <h2 class="modal-title" style="font-size: 1.4rem; animation: none; color: var(--text-navy);">Create your account</h2>
+                <p class="modal-desc">You are one step away from accessing your dashboard.</p>
+                
+                <form class="register-form" onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label class="form-label">First Name</label>
+                        <input type="text" class="form-input" placeholder="John" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" class="form-input" placeholder="Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Business Email</label>
+                        <input type="email" class="form-input" placeholder="name@company.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" placeholder="Create a strong password" required>
+                    </div>
+                    <button type="submit" class="btn-submit" style="margin-top: 16px;">Register Account</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- LOAD YOUTUBE IFRAME API -->
+    <script>
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+    </script>
+
+    <script>
+        // =========================================
+        // KONFIGURASI UTAMA
+        // =========================================
+        const CONFIG = {
+            cards: [
+                {
+                    module: "Platform",
+                    title: "Enterprise intelligence runs on core systems",
+                    description: "Everything your business runs on, your data, models, and workflows, are connected from the start with trust that is built-in.",
+                    gradient: "linear-gradient(135deg, #0A2A6A 0%, #2556D9 100%)",
+                    icon: `<svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>`,
+                    link: "https://www.salesforce.com",
+                    btnText: "Explore Platform"
+                },
+                {
+                    module: "Automation",
+                    title: "Automate processes with artificial intelligence",
+                    description: "Reduce manual work and let smart systems handle repetitive workflows automatically.",
+                    gradient: "linear-gradient(135deg, #1A3C8A 0%, #4B7BFF 100%)",
+                    icon: `<svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
+                    link: "https://www.salesforce.com",
+                    btnText: "Learn More"
+                },
+                {
+                    module: "Operations",
+                    title: "Smooth operations management",
+                    description: "Ensure every part of your business runs in sync with real-time data and central control.",
+                    gradient: "linear-gradient(135deg, #0E3A8A 0%, #00A1E0 100%)",
+                    icon: `<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>`,
+                    link: "https://www.salesforce.com",
+                    btnText: "View Operations"
+                },
+                {
+                    module: "Customer",
+                    title: "Understand your customers completely",
+                    description: "Unify customer context across all systems for a more personalized and effective experience.",
+                    gradient: "linear-gradient(135deg, #1B2A4A 0%, #2C5E43 100%)",
+                    icon: `<svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`,
+                    link: "https://www.salesforce.com",
+                    btnText: "Customer Data"
+                },
+                {
+                    module: "Analytics",
+                    title: "Make data-driven decisions",
+                    description: "Gain valuable insights from your data with comprehensive, real-time analytics dashboards.",
+                    gradient: "linear-gradient(135deg, #2D1B69 0%, #5E35B1 100%)",
+                    icon: `<svg viewBox="0 0 24 24"><path d="M3 3v18h18V3H3zm16 16H5V5h14v14zM7 16h2V9H7v7zm4 0h2V7h-2v9zm4 0h2v-5h-2v5z"/></svg>`,
+                    link: "https://www.salesforce.com",
+                    btnText: "Explore Analytics"
+                }
+            ],
+            integrations: [
+                {
+                    name: "Claude",
+                    icon: `
+                        <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
+                             width="28" height="28" viewBox="0 0 112 110" aria-hidden="true">
+                            <path fill="#d97757" d="m21.564 73.123l21.62-12.132l.361-1.057l-.361-.584h-1.058l-3.617-.223l-12.354-.334l-10.712-.445l-10.379-.556l-2.615-.557L0 54.007l.25-1.613l2.199-1.475l3.144.278l6.956.473l10.434.724l7.568.445l11.214 1.168h1.78l.25-.723l-.611-.445l-.473-.445l-10.796-7.318l-11.687-7.735l-6.12-4.452l-3.312-2.254l-1.67-2.115l-.723-4.619l3.005-3.31l4.035.277l1.03.279l4.09 3.144l8.736 6.761l11.408 8.403l1.67 1.391l.668-.473l.083-.333l-.751-1.253l-6.205-11.213l-6.622-11.408l-2.95-4.73l-.779-2.838c-.278-1.169-.473-2.143-.473-3.34L28.771.613L30.663 0l4.563.612l1.92 1.67l2.838 6.483l4.591 10.211l7.123 13.885l2.087 4.118l1.113 3.812l.417 1.168h.724v-.667l.584-7.819l1.085-9.6l1.058-12.354l.361-3.478l1.725-4.173l3.423-2.254l2.67 1.28l2.2 3.144l-.307 2.031l-1.308 8.487l-2.56 13.3l-1.67 8.904h.975l1.113-1.113l4.507-5.983l7.569-9.46l3.339-3.756l3.895-4.146l2.504-1.976h4.73l3.478 5.176l-1.558 5.342l-4.869 6.177l-4.035 5.231l-5.787 7.79l-3.617 6.234l.334.5l.862-.083l13.078-2.782l7.067-1.28l8.431-1.447l3.812 1.78l.417 1.81l-1.502 3.7l-9.015 2.226l-10.574 2.114l-15.748 3.729l-.195.139l.222.278l7.096.668l3.033.167h7.429l13.829 1.03l3.617 2.392l2.17 2.922l-.362 2.226l-5.565 2.838l-7.512-1.78l-17.53-4.174l-6.01-1.503h-.835v.5l5.009 4.898l9.182 8.292L97.776 88.12l.584 2.644l-1.475 2.087l-1.558-.223l-10.1-7.596l-3.896-3.423l-8.82-7.429h-.584v.78l2.03 2.977l10.741 16.138l.556 4.953l-.779 1.613l-2.782.974l-3.06-.556l-6.29-8.82l-6.482-9.934l-5.231-8.904l-.64.362l-3.089 33.25l-1.447 1.698l-3.339 1.28l-2.782-2.115l-1.475-3.423l1.475-6.76l1.78-8.821l1.448-7.012l1.307-8.71l.78-2.893l-.056-.195l-.64.084l-6.567 9.015l-9.989 13.495l-7.902 8.459l-1.892.75l-3.283-1.697l.306-3.032l1.836-2.7l10.935-13.912l6.595-8.625l4.257-4.98l-.028-.724h-.25L18.92 85.06l-5.175.668l-2.226-2.087l.279-3.423l1.057-1.113l8.737-6.01z"/>
+                        </svg>`
+                },
+                {
+                    name: "ChatGPT",
+                    icon: `
+                        <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
+                             width="28" height="28" viewBox="0 0 512 512" aria-hidden="true">
+                            <path fill="#74aa9c" d="M.1 122.9C.1 55 55.1 0 123 0h265.9c67.9 0 122.9 55 122.9 122.9V512H123C55.1 512 .1 457 .1 389.1z"/>
+                            <path fill="#fff" d="m421 220.7l-.1-.1c8.5-26.2 5.4-54.8-8.4-78.5c-21.1-36.5-63.3-55.4-104.5-46.7l-.1.1c-18.4-20.5-44.7-32.1-72.2-32c-42.2 0-79.6 27.1-92.6 67.1v.2c-26.9 5.7-50.1 22.7-63.8 46.6c-21.2 36.4-16.5 82.4 11.7 113.7l.1.1c-8.5 26.2-5.4 54.8 8.4 78.5c21.1 36.5 63.3 55.4 104.5 46.7l.1-.1c18.4 20.5 44.7 32.1 72.2 32c42.2 0 79.6-27.1 92.6-67.1v-.2c26.9-5.7 50.1-22.7 63.8-46.6C453.9 298 449.2 252 421 220.7m-126.9 57.2l-38.1 22l-38.1-22v-44l38.1-22l38.1 22zm96.7-123.4h-.2c8.4 14.6 11.5 31.6 8.7 48.2l-78.7-45.4c-.9-.5-1.8-.9-2.8-1.2c-3.3-1.1-7-.7-10.1 1.2l-89.8 51.9v-37.9l74.2-42.9c7.2-4.2 15-7 23.1-8.5l-.1-.2c29.2-5.4 59.9 7.7 75.7 34.8m-155.2-66l-.1.1c16.9 0 33.1 5.8 46.1 16.5L203 150.6q-1.3.8-2.4 1.8c-2.6 2.3-4.1 5.7-4.1 9.4v103.7l-32.8-18.9v-85.7c0-8.3 1.4-16.5 4.2-24.2l-.2-.1c9.8-28 36.5-48.1 67.9-48.1M100.8 189.8v.2c8.4-14.6 21.6-25.8 37.4-31.7v90.9c0 1 .1 2 .4 3c.7 3.4 2.9 6.4 6.1 8.2l89.8 51.9l-32.8 19l-74.2-42.8c-7.2-4.1-13.6-9.5-18.9-15.8l-.2.2c-19.2-22.7-23.2-55.8-7.6-83.1m20.4 167.4h.2c-8.4-14.6-11.5-31.6-8.7-48.2l78.7 45.4c.9.5 1.8.9 2.8 1.2c3.3 1.1 7 .7 10.1-1.2l89.8-51.9v37.9l-74.2 42.9c-7.2 4.2-15 7-23.1 8.5l.1.2c-29.2 5.5-59.9-7.6-75.7-34.8m155.2 66.1l.1-.1c-16.9 0-33.1-5.8-46.1-16.5l78.7-45.4q1.4-.8 2.4-1.8c2.6-2.3 4.1-5.7 4.1-9.4V246.3l32.8 18.9v85.7c0 8.3-1.4 16.5-4.2 24.2l.2.1c-9.9 28-36.6 48.1-68 48.1M411.2 322v-.2c-8.4 14.6-21.6 25.8-37.4 31.7v-90.9c0-1-.1-2-.4-3c-.7-3.4-2.9-6.4-6.1-8.2l-89.8-51.9l32.8-19l74.2 42.8c7.2 4.1 13.6 9.5 18.9 15.8l.2-.2c19.2 22.7 23.2 55.8 7.6 83.1"/>
+                        </svg>`
+                },
+                {
+                    name: "Gemini",
+                    icon: `
+                        <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
+                             width="28" height="28" viewBox="0 0 296 298" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="integration-gemini-gradient" x1="0%" y1="75%" x2="100%" y2="25%">
+                                    <stop offset="0%" stop-color="#14bb69"/>
+                                    <stop offset="30%" stop-color="#f6c013"/>
+                                    <stop offset="52%" stop-color="#fa4340"/>
+                                    <stop offset="79%" stop-color="#3689ff"/>
+                                    <stop offset="100%" stop-color="#7259ec"/>
+                                </linearGradient>
+                            </defs>
+                            <path fill="url(#integration-gemini-gradient)" d="M141.201 4.886c2.282-6.17 11.042-6.071 13.184.148l5.985 17.37a184 184 0 0 0 111.257 113.049l19.304 6.997c6.143 2.227 6.156 10.91.02 13.155l-19.35 7.082a184 184 0 0 0-109.495 109.385l-7.573 20.629c-2.241 6.105-10.869 6.121-13.133.025l-7.908-21.296a184 184 0 0 0-109.02-108.658l-19.698-7.239c-6.102-2.243-6.118-10.867-.025-13.132l20.083-7.467A184 184 0 0 0 133.291 26.28z"/>
+                        </svg>`
+                },
+                {
+                    name: "Perplexity",
+                    icon: `
+                        <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
+                             width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+                            <defs>
+                                <mask id="integration-perplexity-mask" x="0" y="0" width="24" height="24"
+                                      maskUnits="userSpaceOnUse" style="mask-type:luminance">
+                                    <rect width="24" height="24" fill="#fff"/>
+                                    <path fill="#000" d="M20.23 8.11h-1.83V2.55l-5.94 5.03V2.62h-0.92v4.91L6.05 2.5v5.61H3.77v8.23h2.28V21.5l5.49-5.03v4.9h0.92v-4.78l5.49 4.89v-5.14h2.28V8.11z m-2.74-3.58v3.58h-4.24l4.24-3.58z m-10.52 0.05l3.85 3.53H6.97V4.58zM4.68 15.43V9.03h6.22l-4.85 4.84v1.56H4.68z m2.29 3.99v-3.08h0v-2.09l4.57-4.58v5.55l-4.57 4.2z m10.06 0.02l-4.57-4.08V9.67l4.57 4.58v5.19z m2.29-4.01h-1.37v-1.56L13.1 9.03h6.22v6.4z"
+                                          transform="matrix(.62 0 0 .62 4.56 4.56)"/>
+                                </mask>
+                            </defs>
+                            <rect x="2" y="2" width="20" height="20" rx="6"
+                                  fill="#167c80" mask="url(#integration-perplexity-mask)"/>
+                        </svg>`
+                },
+                {
+                    name: "Windsurf",
+                    icon: `
+                        <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
+                             width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#164e63" d="M23.55 5.067a2.177 2.177 0 0 0-2.18 2.177v4.867a1.77 1.77 0 0 1-1.76 1.76a1.82 1.82 0 0 1-1.472-.766l-4.971-7.1a2.2 2.2 0 0 0-1.81-.942c-1.134 0-2.154.964-2.154 2.153v4.896c0 .972-.797 1.76-1.76 1.76c-.57 0-1.136-.287-1.472-.766L.408 5.16A.224.224 0 0 0 0 5.288v4.245c0 .215.066.423.188.6l5.475 7.818c.324.462.8.805 1.351.93a2.164 2.164 0 0 0 2.645-2.098V11.89c0-.972.787-1.76 1.76-1.76h.002a1.8 1.8 0 0 1 1.472.766l4.972 7.1a2.172 2.172 0 0 0 3.96-1.212v-4.895a1.76 1.76 0 0 1 1.76-1.76h.195a.22.22 0 0 0 .22-.22V5.287a.22.22 0 0 0-.22-.22Z"/>
+                        </svg>`
+                },
+                {
+                    name: "Notion",
+                    icon: `
+                        <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
+                             width="28" height="28" viewBox="0 0 170 178" aria-hidden="true">
+                            <path fill="#fff" d="M10.691 7.666L109.012.404c12.077-1.037 15.181-.338 22.774 5.183l31.386 22.11c5.177 3.803 6.9 4.84 6.9 8.98v121.26c0 7.6-2.76 12.095-12.42 12.782l-114.177 6.912c-7.25.344-10.703-.693-14.5-5.532L5.864 142.046C1.718 136.514 0 132.374 0 127.535V19.748C0 13.535 2.76 8.353 10.691 7.666"/>
+                            <path fill="#191919" d="M109.012.404L10.691 7.666C2.761 8.353 0 13.536 0 19.748v107.787c0 4.839 1.718 8.979 5.864 14.511L28.975 172.1c3.797 4.84 7.25 5.876 14.5 5.532l114.177-6.912c9.654-.687 12.42-5.182 12.42-12.782V36.677c0-3.928-1.551-5.059-6.118-8.411l-.788-.569l-31.38-22.11C124.193.067 121.09-.633 109.012.404M46.057 34.692c-9.323.628-11.437.77-16.732-3.536L15.862 20.447c-1.368-1.386-.681-3.115 2.766-3.459l94.519-6.906c7.936-.693 12.07 2.073 15.174 4.49l16.212 11.745c.693.35 2.416 2.417.343 2.417l-97.61 5.875zM35.188 156.901V53.96c0-4.496 1.38-6.57 5.515-6.919l112.11-6.562c3.802-.344 5.52 2.073 5.52 6.562v102.255c0 4.495-.693 8.298-6.9 8.641l-107.283 6.22c-6.207.343-8.962-1.724-8.962-7.256M141.091 59.48c.687 3.11 0 6.219-3.11 6.574l-5.17 1.025v76.004c-4.49 2.416-8.624 3.796-12.077 3.796c-5.52 0-6.9-1.73-11.035-6.906l-33.814-53.2v51.47l10.697 2.423s0 6.22-8.63 6.22l-23.792 1.38c-.693-1.387 0-4.84 2.41-5.527l6.214-1.724V72.96l-8.624-.698c-.693-3.11 1.03-7.6 5.863-7.95l25.528-1.717l35.183 53.887V68.808l-8.967-1.03c-.693-3.809 2.067-6.575 5.514-6.912z"/>
+                        </svg>`
+                }
+            ],
+            videoCarousel: [
+                { id: "vid-1", youtubeId: "lis_QG5ZaT8", title: "Demo Shorts 1", type: "shorts" },
+                { id: "vid-2", youtubeId: "EmMQSaS7V-g", title: "Demo Landscape 1", type: "landscape" },
+                { id: "vid-3", youtubeId: "EmMQSaS7V-g", title: "Demo Landscape 2", type: "landscape" },
+                { id: "vid-4", youtubeId: "Ym0RBY7F1Pk", title: "Demo Landscape 3", type: "landscape" }
+            ],
+            carouselSettings: {
+                autoPlayInterval: 12000,
+                transitionSpeed: 500
+            },
+            faqs: [
+                {
+                    question: "What is Salesforce?",
+                    answer: "Salesforce is the #1 AI CRM (customer relationship management) platform. We bring companies and customers together by providing a unified set of applications — powered by agentic AI and data — that help every department, including sales, service, marketing, commerce, and IT, work as one. You can learn more about what Salesforce is and what Salesforce does by visiting our official resources. Our cloud-based agentic solutions help you find more leads, close more deals, and provide better service to your customers, all on a single, integrated agentic platform."
+                },
+                {
+                    question: "What is CRM and why do I need one?",
+                    answer: "CRM stands for customer relationship management. It’s a technology for managing all your company’s relationships and interactions with customers and potential customers. A CRM system helps you:<ul><li>Organise contact information, leads, and customer service data</li><li>Automate tasks like logging calls and sending follow-up emails</li><li>Analyse data to understand customer behaviour and business performance</li></ul>A CRM, especially one powered by AI like Salesforce, is essential for growth because it gives you a single, 360-degree view of every customer, allowing you to build stronger, more profitable relationships at scale."
+                },
+                {
+                    question: "What is agentic AI and how is it used in Salesforce?",
+                    answer: "Agentic AI refers to advanced artificial intelligence systems that can act autonomously to achieve a specific goal with minimal human intervention. Unlike traditional AI that only generates content or analyses data, agentic AI can reason, plan multistep actions, and execute tasks.<br><br>In Salesforce, agentic AI — part of our Agentforce technology — is used to:<ul><li>Automate complex workflows like lead qualification or service case resolution</li><li>Predict business outcomes, such as which deals are likely to close</li><li>Personalise every customer interaction across marketing, sales, and service channels</li></ul>"
+                },
+                {
+                    question: "How does Salesforce CRM help my small business grow?",
+                    answer: "Salesforce offers agentic CRM solutions tailored for companies of all sizes, from startups and small businesses to large global enterprises. Our Headless Toolkit is flexible and scalable, allowing you to start with the essentials you need — like sales, service, commerce, or marketing — and easily add more functionality as your business grows. This ensures you only pay for what you use and have an AI and CRM platform that can grow with your business.<br><br>Salesforce Starter helps you hit the ground running for free, providing an all-in-one suite of sales, service, and marketing tools designed specifically for small business needs. The setup process is simple so you can focus on building customer relationships immediately, with the peace of mind that the full power of the Salesforce ecosystem is ready whenever you are."
+                }
+            ]
+        };
+
+        // =========================================
+        // LOGIK NAVBAR & MODAL FLOW
+        // =========================================
+        document.addEventListener("DOMContentLoaded", () => {
+            // Dropdown Bahasa
+            const langBtn = document.getElementById('nav-lang-btn');
+            const langMenu = document.getElementById('nav-lang-menu');
+            
+            langBtn.addEventListener('click', () => {
+                const isExpanded = langBtn.getAttribute('aria-expanded') === 'true';
+                langBtn.setAttribute('aria-expanded', !isExpanded);
+                langMenu.classList.toggle('is-open');
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && langBtn.getAttribute('aria-expanded') === 'true') {
+                    langBtn.setAttribute('aria-expanded', 'false');
+                    langMenu.classList.remove('is-open');
+                    langBtn.focus();
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!langBtn.contains(e.target) && !langMenu.contains(e.target)) {
+                    langBtn.setAttribute('aria-expanded', 'false');
+                    langMenu.classList.remove('is-open');
+                }
+            });
+
+            const hamburgerBtn = document.getElementById('nav-hamburger');
+            hamburgerBtn.addEventListener('click', () => {
+                const isExpanded = hamburgerBtn.getAttribute('aria-expanded') === 'true';
+                hamburgerBtn.setAttribute('aria-expanded', !isExpanded);
+            });
+
+            // --- LOGIK MODAL MERCHANT FLOW ---
+            const btnOpenMerchant = document.getElementById('btn-open-merchant');
+            const btnCloseModal = document.getElementById('btn-close-modal');
+            const merchantModal = document.getElementById('merchant-modal');
+
+            // Views
+            const viewInput = document.getElementById('view-input');
+            const viewCompany = document.getElementById('view-company');
+            const viewPasskey = document.getElementById('view-passkey');
+            const viewFinalLoading = document.getElementById('view-final-loading');
+            const viewRegister = document.getElementById('view-register');
+
+            // Buttons & Inputs
+            const formMerchant = document.getElementById('merchant-form');
+            const inputMerchantId = document.getElementById('merchant-id');
+            const btnNextMerchant = document.getElementById('btn-next-merchant');
+            const btnContinueCompany = document.getElementById('btn-continue-company');
+            const btnContinuePasskey = document.getElementById('btn-continue-passkey');
+
+            // Buka Modal
+            btnOpenMerchant.addEventListener('click', () => {
+                merchantModal.classList.add('is-open');
+                resetModal();
+                setTimeout(() => inputMerchantId.focus(), 100);
+            });
+
+            // Tutup Modal
+            const closeModal = () => {
+                merchantModal.classList.remove('is-open');
+            };
+
+            btnCloseModal.addEventListener('click', closeModal);
+            merchantModal.addEventListener('click', (e) => {
+                if (e.target === merchantModal) closeModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && merchantModal.classList.contains('is-open')) closeModal();
+            });
+
+            // Fungsi Reset Modal ke State 1
+            const resetModal = () => {
+                viewInput.style.display = 'block';
+                viewCompany.style.display = 'none';
+                viewPasskey.style.display = 'none';
+                viewFinalLoading.style.display = 'none';
+                viewRegister.style.display = 'none';
+                
+                formMerchant.reset();
+                btnNextMerchant.disabled = false;
+                btnNextMerchant.innerHTML = 'Next';
+            };
+
+            // STATE 1: Next Button (Verify Merchant)
+            formMerchant.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const mId = inputMerchantId.value.trim();
+                if (!mId) return;
+
+                // Tunjuk loading di dalam butang
+                btnNextMerchant.disabled = true;
+                btnNextMerchant.innerHTML = '<span class="spinner"></span> Verifying Merchant ID...';
+
+                // Simulasi loading 7.5 saat
+                setTimeout(() => {
+                    // Sembunyi View 1, Tunjuk View 2
+                    viewInput.style.display = 'none';
+                    viewCompany.style.display = 'block';
+
+                    // Masukkan dummy data berdasarkan input
+                    document.getElementById('display-company-name').textContent = `Company Profile: ${mId.toUpperCase()}`;
+                    document.getElementById('display-company-id').textContent = `Merchant ID: ${mId.toUpperCase()}`;
+                }, 7500); // 7.5 saat
+            });
+
+            // STATE 2: Continue Company Info
+            btnContinueCompany.addEventListener('click', () => {
+                viewCompany.style.display = 'none';
+                viewPasskey.style.display = 'block';
+            });
+
+            // STATE 3: Continue Passkey Access
+            btnContinuePasskey.addEventListener('click', () => {
+                viewPasskey.style.display = 'none';
+                viewFinalLoading.style.display = 'block';
+
+                // Simulasi loading pantas (2 saat) sebelum ke Register Form
+                setTimeout(() => {
+                    viewFinalLoading.style.display = 'none';
+                    viewRegister.style.display = 'block';
+                }, 2000); 
+            });
+
+            // =========================================
+            // LOGIK UTAMA (KAD BERTINDIH & INTEGRASI)
+            // =========================================
+            const container = document.getElementById('stacking-container');
+            CONFIG.cards.forEach((card, index) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'card-wrapper';
+                wrapper.style.setProperty('--index', index);
+                wrapper.innerHTML = `
+                    <article class="card" style="--bg-gradient: ${card.gradient}">
+                        <div class="card-header">
+                            <div class="card-module">
+                                <span class="card-icon">${card.icon}</span>
+                                <span>${card.module}</span>
+                            </div>
+                        </div>
+                        <h3>${card.title}</h3>
+                        <p>${card.description}</p>
+                        <a href="${card.link}" class="card-btn">
+                            ${card.btnText}
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
+                        </a>
+                    </article>
+                `;
+                container.appendChild(wrapper);
+            });
+
+            const wrappers = document.querySelectorAll('.card-wrapper');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('is-active');
+                    else entry.target.classList.remove('is-active');
+                });
+            }, { rootMargin: `-${72 + 32}px 0px 0px 0px`, threshold: 0 });
+            wrappers.forEach(wrapper => observer.observe(wrapper));
+
+            const intContainer = document.getElementById('integrations-container');
+            CONFIG.integrations.forEach(int => {
+                const pill = document.createElement('a');
+                pill.href = "https://www.salesforce.com";
+                pill.className = "pill";
+                pill.innerHTML = `${int.icon} ${int.name}`;
+                intContainer.appendChild(pill);
+            });
+
+            const faqContainer = document.getElementById('faq-accordion');
+            CONFIG.faqs.forEach((faq, index) => {
+                const faqItem = document.createElement('div');
+                faqItem.className = 'faq-item';
+                
+                const btnId = `faq-btn-${index}`;
+                const contentId = `faq-content-${index}`;
+
+                faqItem.innerHTML = `
+                    <button class="faq-btn" id="${btnId}" aria-expanded="false" aria-controls="${contentId}">
+                        ${faq.question}
+                        <span class="faq-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                        </span>
+                    </button>
+                    <div class="faq-content" id="${contentId}" role="region" aria-labelledby="${btnId}">
+                        <div class="faq-content-inner">
+                            ${faq.answer}
+                        </div>
+                    </div>
+                `;
+                faqContainer.appendChild(faqItem);
+            });
+
+            const faqButtons = document.querySelectorAll('.faq-btn');
+            faqButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+                    
+                    faqButtons.forEach(otherBtn => {
+                        otherBtn.setAttribute('aria-expanded', 'false');
+                        const content = document.getElementById(otherBtn.getAttribute('aria-controls'));
+                        content.style.maxHeight = null;
+                    });
+
+                    if (!isExpanded) {
+                        btn.setAttribute('aria-expanded', 'true');
+                        const content = document.getElementById(btn.getAttribute('aria-controls'));
+                        content.style.maxHeight = content.scrollHeight + "px";
+                    }
+                });
+            });
+        });
+
+        // =========================================
+        // LOGIK CAROUSEL VIDEO YOUTUBE
+        // =========================================
+        let ytPlayers = [];
+        let currentIndex = 0;
+        let autoPlayInterval;
+        let isAutoPlaying = true;
+        let isSectionVisible = false;
+        
+        function onYouTubeIframeAPIReady() {
+            const track = document.getElementById('carousel-track');
+            
+            CONFIG.videoCarousel.forEach((video, index) => {
+                const item = document.createElement('div');
+                item.className = `carousel-item ${index === 0 ? 'active' : ''}`;
+                item.id = `item-${video.id}`;
+
+                const videoWrapper = document.createElement('div');
+                videoWrapper.className = `video-wrapper ${video.type}`;
+                
+                const playerDiv = document.createElement('div');
+                playerDiv.id = `player-${video.id}`;
+                videoWrapper.appendChild(playerDiv);
+                item.appendChild(videoWrapper);
+                track.appendChild(item);
+
+                ytPlayers.push(new YT.Player(`player-${video.id}`, {
+                    videoId: video.youtubeId,
+                    playerVars: {
+                        playsinline: 1,
+                        controls: 1,
+                        rel: 0,
+                        mute: 1,
+                        origin: window.location.origin
+                    },
+                    events: {
+                        'onReady': onPlayerReady,
+                        'onStateChange': onPlayerStateChange
+                    }
+                }));
+            });
+
+            setupCarouselControls();
+            setupIntersectionObserver();
+        }
+
+        function onPlayerReady(event) {
+            if (event.target.getIframe().id === `player-${CONFIG.videoCarousel[0].id}`) {
+                if (isSectionVisible) {
+                    event.target.mute();
+                    event.target.playVideo();
+                }
+            }
+        }
+
+        function onPlayerStateChange(event) {
+            if (event.data === YT.PlayerState.PLAYING) {
+                if (!isAutoPlaying && isSectionVisible) {
+                    pauseCarousel(); 
+                }
+            }
+        }
+
+        function updateCarouselPosition() {
+            const track = document.getElementById('carousel-track');
+            const items = document.querySelectorAll('.carousel-item');
+            const isDesktop = window.innerWidth >= 768;
+            const itemWidthPercent = isDesktop ? 75 : 100;
+            
+            track.style.transform = `translateX(-${currentIndex * itemWidthPercent}%)`;
+
+            items.forEach((item, index) => {
+                if (index === currentIndex) item.classList.add('active');
+                else item.classList.remove('active');
+            });
+
+            ytPlayers.forEach((player, index) => {
+                if (index === currentIndex) {
+                    player.mute();
+                    player.playVideo();
+                } else {
+                    player.pauseVideo();
+                }
+            });
+        }
+
+        function nextSlide() {
+            currentIndex = (currentIndex + 1) % CONFIG.videoCarousel.length;
+            updateCarouselPosition();
+        }
+
+        function prevSlide() {
+            currentIndex = (currentIndex - 1 + CONFIG.videoCarousel.length) % CONFIG.videoCarousel.length;
+            updateCarouselPosition();
+        }
+
+        function startCarousel() {
+            if (!isAutoPlaying || !isSectionVisible) return;
+            isAutoPlaying = true;
+            updatePlayPauseIcon(true);
+            clearInterval(autoPlayInterval);
+            autoPlayInterval = setInterval(nextSlide, CONFIG.carouselSettings.autoPlayInterval);
+        }
+
+        function pauseCarousel() {
+            isAutoPlaying = false;
+            updatePlayPauseIcon(false);
+            clearInterval(autoPlayInterval);
+        }
+
+        function updatePlayPauseIcon(isPlaying) {
+            const iconPause = document.getElementById('icon-pause');
+            const iconPlay = document.getElementById('icon-play');
+            const btn = document.getElementById('btn-play-pause');
+            
+            if (isPlaying) {
+                iconPause.style.display = 'block';
+                iconPlay.style.display = 'none';
+                btn.setAttribute('aria-label', 'Pause Carousel');
+            } else {
+                iconPause.style.display = 'none';
+                iconPlay.style.display = 'block';
+                btn.setAttribute('aria-label', 'Play Carousel');
+            }
+        }
+
+        function setupCarouselControls() {
+            document.getElementById('btn-next').addEventListener('click', () => {
+                pauseCarousel();
+                nextSlide();
+            });
+
+            document.getElementById('btn-prev').addEventListener('click', () => {
+                pauseCarousel();
+                prevSlide();
+            });
+
+            document.getElementById('btn-play-pause').addEventListener('click', () => {
+                if (isAutoPlaying) {
+                    pauseCarousel();
+                } else {
+                    startCarousel();
+                }
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    pauseCarousel();
+                } else if (isSectionVisible) {
+                    startCarousel();
+                }
+            });
+
+            window.addEventListener('resize', updateCarouselPosition);
+        }
+
+        function setupIntersectionObserver() {
+            const section = document.getElementById('video-carousel-section');
+            const sectionObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    isSectionVisible = entry.isIntersecting;
+                    if (isSectionVisible) {
+                        startCarousel();
+                    } else {
+                        ytPlayers.forEach(player => player.pauseVideo());
+                        pauseCarousel();
+                    }
+                });
+            }, { threshold: 0.3 });
+
+            sectionObserver.observe(section);
+            
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReducedMotion) {
+                pauseCarousel();
+            }
+        }
+    </script>
+</body>
+</html>
+```
