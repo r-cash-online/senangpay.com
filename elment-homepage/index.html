@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Landing Page - [NAMA JENAMA]</title>
+    <title>Landing Page - Salesforce</title>
     <!-- Import Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -191,17 +191,59 @@
             margin: 0 auto;
             position: relative;
             z-index: 10;
-            background: var(--bg-color);
+            background: linear-gradient(180deg, #f0f7ff 0%, #ffffff 75%);
+            --resources-navy: #032d60;
+            --resources-blue: #005fb2;
+            --resources-text: #405575;
+            --resources-hover: #014486;
+            color: var(--resources-text);
         }
 
-        .resources-header {
+        .resources-section .resources-header {
+            max-width: 760px;
+            margin: 0 auto 32px;
+            padding: 0 20px;
             text-align: center;
-            margin-bottom: 48px;
         }
 
-        .resources-header h2 {
-            font-size: clamp(2rem, 4vw, 2.5rem);
-            margin-bottom: 16px;
+        .resources-section h2,
+        .resources-section h3,
+        .resources-section h4 {
+            font-family: var(--font-heading, system-ui), sans-serif;
+            color: var(--resources-navy);
+        }
+
+        .resources-section .resources-header h2 {
+            margin: 0 0 14px;
+            font-size: clamp(1.9rem, 4vw, 3.25rem);
+            font-weight: 750;
+            line-height: 1.12;
+            letter-spacing: -0.035em;
+        }
+
+        .resources-section .resources-header h2 span,
+        .resources-section .resources-header p strong {
+            color: var(--resources-blue);
+        }
+
+        .resources-section p {
+            color: var(--resources-text);
+            line-height: 1.65;
+        }
+
+        .resources-section .resources-header p {
+            margin: 0;
+            font-size: clamp(1rem, 2vw, 1.2rem);
+        }
+
+        .resources-section a:not([class]) {
+            color: var(--resources-blue);
+            font-weight: 650;
+            text-underline-offset: 4px;
+        }
+
+        .resources-section a:not([class]):hover {
+            color: var(--resources-hover);
         }
 
         .resources-panel {
@@ -216,6 +258,7 @@
         .resources-text h3 {
             font-size: 1.8rem;
             margin-bottom: 16px;
+            color: white;
         }
 
         .resources-text p {
@@ -281,6 +324,14 @@
 
         .pill:hover {
             background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* FIX: Saiz Ikon AI dalam senarai integrasi */
+        .pill .integration-logo,
+        .pill svg {
+            width: 18px !important;
+            height: 18px !important;
+            flex-shrink: 0;
         }
 
         /* =========================================
@@ -428,7 +479,7 @@
         }
 
         /* =========================================
-           NEW: LEARNING & COMMUNITY SECTION
+           LEARNING & COMMUNITY SECTION
            ========================================= */
         .learning-community-section {
             background: linear-gradient(180deg, #102447 0%, #4A2582 100%);
@@ -474,6 +525,7 @@
             font-weight: 600;
             font-size: 0.95rem;
             transition: background 0.2s;
+            color: white;
         }
 
         .learning-pill:hover {
@@ -548,15 +600,14 @@
             fill: currentColor;
         }
 
-        /* Card Specific Styles */
         .card-trailhead {
-            background: #FFD43B; /* Kuning keemasan */
+            background: #FFD43B;
             color: var(--text-navy);
         }
         .card-trailhead .learning-card-icon { background: rgba(16, 36, 71, 0.1); fill: var(--text-navy); }
 
         .card-agentblazer {
-            background: #2556D9; /* Biru terang */
+            background: #2556D9;
             color: white;
         }
 
@@ -568,15 +619,15 @@
         }
 
         .card-slack {
-            background: #36C5F0; /* Turquoise */
+            background: #36C5F0;
             color: white;
         }
 
         /* =========================================
-           NEW: CTA SECTION
+           CTA SECTION
            ========================================= */
         .cta-section {
-            background: #4A2582; /* Sambung dari ungu gradien */
+            background: #4A2582;
             padding: 80px 24px 100px;
             text-align: center;
         }
@@ -604,7 +655,7 @@
         }
 
         /* =========================================
-           NEW: FAQ SECTION
+           FAQ SECTION
            ========================================= */
         .faq-section {
             background: white;
@@ -696,7 +747,7 @@
         }
 
         /* =========================================
-           NEW: FOOTER
+           FOOTER
            ========================================= */
         .site-footer {
             background: #0B172A;
@@ -774,81 +825,24 @@
                 transition: none !important;
             }
         }
-        
-        .resources-section {
-    --resources-navy: #032d60;
-    --resources-blue: #005fb2;
-    --resources-text: #405575;
-    --resources-hover: #014486;
-
-    color: var(--resources-text);
-    background: linear-gradient(180deg, #f0f7ff 0%, #ffffff 75%);
-}
-
-.resources-section .resources-header {
-    max-width: 760px;
-    margin: 0 auto 32px;
-    padding: 0 20px;
-    text-align: center;
-}
-
-.resources-section h2,
-.resources-section h3,
-.resources-section h4 {
-    font-family: var(--font-heading, system-ui), sans-serif;
-    color: var(--resources-navy);
-}
-
-.resources-section .resources-header h2 {
-    margin: 0 0 14px;
-    font-size: clamp(1.9rem, 4vw, 3.25rem);
-    font-weight: 750;
-    line-height: 1.12;
-    letter-spacing: -0.035em;
-}
-
-.resources-section .resources-header h2 span,
-.resources-section .resources-header p strong {
-    color: var(--resources-blue);
-}
-
-.resources-section p {
-    color: var(--resources-text);
-    line-height: 1.65;
-}
-
-.resources-section .resources-header p {
-    margin: 0;
-    font-size: clamp(1rem, 2vw, 1.2rem);
-}
-
-.resources-section a:not([class]) {
-    color: var(--resources-blue);
-    font-weight: 650;
-    text-underline-offset: 4px;
-}
-
-.resources-section a:not([class]):hover {
-    color: var(--resources-hover);
-}
     </style>
 </head>
 <body>
 
     <!-- SIMULASI HEADER SEDIA ADA -->
-<header style="height: 72px; background: white; display: flex; align-items: center; padding: 0 24px; border-bottom: 1px solid #eaeaea; position: fixed; width: 100%; top: 0; z-index: 100;">
-    <img
-        src="https://imgs.search.brave.com/mljF-rrXV06doCYKxevhz-dd9Geuaja2Fc5IHoYNGqk/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pbWFn/ZXMuc2Vla2xvZ28u/Y29tL2xvZ28tcG5n/LzQ0LzEvc2FsZXNm/b3JjZS1sb2dvLXBu/Z19zZWVrbG9nby00/NDY3MzkucG5n"
-        alt="Salesforce"
-        style="display: block; width: 150px; height: auto;"
-    >
-</header>
+    <header style="height: 72px; background: white; display: flex; align-items: center; padding: 0 24px; border-bottom: 1px solid #eaeaea; position: fixed; width: 100%; top: 0; z-index: 100;">
+        <img
+            src="https://imgs.search.brave.com/mljF-rrXV06doCYKxevhz-dd9Geuaja2Fc5IHoYNGqk/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pbWFn/ZXMuc2Vla2xvZ28u/Y29tL2xvZ28tcG5n/LzQ0LzEvc2FsZXNm/b3JjZS1sb2dvLXBu/Z19zZWVrbG9nby00/NDY3MzkucG5n"
+            alt="Salesforce"
+            style="display: block; width: 150px; height: auto;"
+        >
+    </header>
 
     <main style="padding-top: var(--header-height);">
         <!-- 1. HERO SECTION -->
         <section class="hero">
-            <h1 id="hero-title">Semua aliran kerja anda, <br><span class="highlight">dalam satu ruang.</span></h1>
-            <p id="hero-desc">Ejen mengendalikan kajian, pengesahan, dan kerja berulang — semuanya dalam kawalan anda — supaya pasukan anda boleh fokus pada keputusan yang hanya boleh dibuat oleh manusia.</p>
+            <h1 id="hero-title">All your workflows, <br><span class="highlight">in one space.</span></h1>
+            <p id="hero-desc">Agents handle the research, the validation, and the repetitive work — all within guardrails you control — so your people can focus on decisions only they can make.</p>
         </section>
 
         <!-- 2. STACKED CARDS SECTION -->
@@ -859,23 +853,23 @@
         <!-- 3. RESOURCES SECTION -->
         <section class="resources-section">
              <div class="resources-header">
-                  <h2>Terokai <span>panduan dan integrasi</span></h2>
+                  <h2>Explore <span>guides and integrations</span></h2>
                   <p>
-                     Hubungkan <strong>Salesforce</strong> dengan alat yang anda sudah gunakan.
+                     Connect <strong>Salesforce</strong> with the tools you already use.
               </p>
            </div>
 
             <div class="resources-panel">
                 <div class="resources-text">
-                    <span style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #88B4FF; font-weight: 600;">Toolkit Tanpa Kepala</span>
-                    <h3 style="margin-top: 8px;">Bawa [NAMA JENAMA] ke setiap ejen, aplikasi, dan pengalaman</h3>
-                    <p>Jadikan sistem anda tersedia di mana-mana sahaja pengguna membina dan bekerja, berpandukan logik perniagaan anda.</p>
-                    <a href="https://www.salesforce.com" class="card-btn" style="background: white; color: var(--text-navy);">Lihat Panduan</a>
+                    <span style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #88B4FF; font-weight: 600;">Headless Toolkit</span>
+                    <h3 style="margin-top: 8px;">Bring Salesforce to every agent, app, and experience</h3>
+                    <p>Make your system available wherever users build and work, grounded in your business logic.</p>
+                    <a href="https://www.salesforce.com" class="card-btn" style="background: white; color: var(--text-navy);">View Guide</a>
                 </div>
                 
                 <div>
                     <div class="video-preview" id="video-container">
-                        <button class="play-btn" aria-label="Mainkan video">
+                        <button class="play-btn" aria-label="Play video">
                             <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                         </button>
                     </div>
@@ -889,7 +883,7 @@
             <div class="video-carousel-container">
                 <div class="video-carousel-header">
                     <h2>Video & Demo</h2>
-                    <p>Lihat sendiri bagaimana [NAMA JENAMA] berfungsi dalam tindakan.</p>
+                    <p>See for yourself how Salesforce works in action.</p>
                 </div>
 
                 <div class="carousel-track-container">
@@ -897,14 +891,14 @@
                 </div>
 
                 <div class="carousel-controls">
-                    <button class="control-btn" id="btn-prev" aria-label="Video Sebelumnya">
+                    <button class="control-btn" id="btn-prev" aria-label="Previous Video">
                         <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
                     </button>
-                    <button class="control-btn play-pause" id="btn-play-pause" aria-label="Jeda Carousel">
+                    <button class="control-btn play-pause" id="btn-play-pause" aria-label="Pause Carousel">
                         <svg id="icon-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
                         <svg id="icon-play" style="display:none;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                     </button>
-                    <button class="control-btn" id="btn-next" aria-label="Video Seterusnya">
+                    <button class="control-btn" id="btn-next" aria-label="Next Video">
                         <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
                     </button>
                 </div>
@@ -982,7 +976,7 @@
             <div class="faq-container">
                 <h2>Frequently Asked Questions</h2>
                 <div id="faq-accordion">
-                    <!-- FAQ items akan dijana oleh JS -->
+                    <!-- FAQ items dijana oleh JS -->
                 </div>
             </div>
         </section>
@@ -1029,135 +1023,133 @@
         // KONFIGURASI UTAMA
         // =========================================
         const CONFIG = {
-            // ... (Konfigurasi kad bertindan & integrasi dari kod terdahulu dikekalkan) ...
             cards: [
                 {
                     module: "Platform",
-                    title: "Kecerdasan perusahaan berjalan pada sistem teras",
-                    description: "Semua yang menjalankan perniagaan anda, data, model, dan aliran kerja, dihubungkan dari awal dengan kepercayaan yang terbina dalam.",
+                    title: "Enterprise intelligence runs on core systems",
+                    description: "Everything your business runs on, your data, models, and workflows, are connected from the start with trust that is built-in.",
                     gradient: "linear-gradient(135deg, #0A2A6A 0%, #2556D9 100%)",
                     icon: `<svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>`,
                     link: "https://www.salesforce.com",
-                    btnText: "Terokai Platform"
+                    btnText: "Explore Platform"
                 },
                 {
-                    module: "Automasi",
-                    title: "Automasi proses dengan kepintaran buatan",
-                    description: "Kurangkan kerja manual dan biarkan sistem pintar menguruskan aliran kerja berulang secara automatik.",
+                    module: "Automation",
+                    title: "Automate processes with artificial intelligence",
+                    description: "Reduce manual work and let smart systems handle repetitive workflows automatically.",
                     gradient: "linear-gradient(135deg, #1A3C8A 0%, #4B7BFF 100%)",
                     icon: `<svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
                     link: "https://www.salesforce.com",
-                    btnText: "Ketahui Lanjut"
+                    btnText: "Learn More"
                 },
                 {
-                    module: "Operasi",
-                    title: "Pengurusan operasi yang lancar",
-                    description: "Pastikan setiap bahagian perniagaan anda berjalan seiring dengan data masa nyata dan kawalan pusat.",
+                    module: "Operations",
+                    title: "Smooth operations management",
+                    description: "Ensure every part of your business runs in sync with real-time data and central control.",
                     gradient: "linear-gradient(135deg, #0E3A8A 0%, #00A1E0 100%)",
                     icon: `<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>`,
                     link: "https://www.salesforce.com",
-                    btnText: "Lihat Operasi"
+                    btnText: "View Operations"
                 },
                 {
-                    module: "Pelanggan",
-                    title: "Fahami pelanggan anda sepenuhnya",
-                    description: "Satukan konteks pelanggan merentas semua sistem untuk pengalaman yang lebih peribadi dan berkesan.",
+                    module: "Customer",
+                    title: "Understand your customers completely",
+                    description: "Unify customer context across all systems for a more personalized and effective experience.",
                     gradient: "linear-gradient(135deg, #1B2A4A 0%, #2C5E43 100%)",
                     icon: `<svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`,
                     link: "https://www.salesforce.com",
-                    btnText: "Data Pelanggan"
+                    btnText: "Customer Data"
                 },
                 {
-                    module: "Analitik",
-                    title: "Buat keputusan berdasarkan data",
-                    description: "Dapatkan pandangan berharga daripada data anda dengan papan pemuka analitik yang komprehensif dan masa nyata.",
+                    module: "Analytics",
+                    title: "Make data-driven decisions",
+                    description: "Gain valuable insights from your data with comprehensive, real-time analytics dashboards.",
                     gradient: "linear-gradient(135deg, #2D1B69 0%, #5E35B1 100%)",
                     icon: `<svg viewBox="0 0 24 24"><path d="M3 3v18h18V3H3zm16 16H5V5h14v14zM7 16h2V9H7v7zm4 0h2V7h-2v9zm4 0h2v-5h-2v5z"/></svg>`,
                     link: "https://www.salesforce.com",
-                    btnText: "Terokai Analitik"
+                    btnText: "Explore Analytics"
                 }
             ],
             integrations: [
-    {
-        name: "Claude",
-        icon: `
-            <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
-                 width="28" height="28" viewBox="0 0 112 110" aria-hidden="true">
-                <path fill="#d97757" d="m21.564 73.123l21.62-12.132l.361-1.057l-.361-.584h-1.058l-3.617-.223l-12.354-.334l-10.712-.445l-10.379-.556l-2.615-.557L0 54.007l.25-1.613l2.199-1.475l3.144.278l6.956.473l10.434.724l7.568.445l11.214 1.168h1.78l.25-.723l-.611-.445l-.473-.445l-10.796-7.318l-11.687-7.735l-6.12-4.452l-3.312-2.254l-1.67-2.115l-.723-4.619l3.005-3.31l4.035.277l1.03.279l4.09 3.144l8.736 6.761l11.408 8.403l1.67 1.391l.668-.473l.083-.333l-.751-1.253l-6.205-11.213l-6.622-11.408l-2.95-4.73l-.779-2.838c-.278-1.169-.473-2.143-.473-3.34L28.771.613L30.663 0l4.563.612l1.92 1.67l2.838 6.483l4.591 10.211l7.123 13.885l2.087 4.118l1.113 3.812l.417 1.168h.724v-.667l.584-7.819l1.085-9.6l1.058-12.354l.361-3.478l1.725-4.173l3.423-2.254l2.67 1.28l2.2 3.144l-.307 2.031l-1.308 8.487l-2.56 13.3l-1.67 8.904h.975l1.113-1.113l4.507-5.983l7.569-9.46l3.339-3.756l3.895-4.146l2.504-1.976h4.73l3.478 5.176l-1.558 5.342l-4.869 6.177l-4.035 5.231l-5.787 7.79l-3.617 6.234l.334.5l.862-.083l13.078-2.782l7.067-1.28l8.431-1.447l3.812 1.78l.417 1.81l-1.502 3.7l-9.015 2.226l-10.574 2.114l-15.748 3.729l-.195.139l.222.278l7.096.668l3.033.167h7.429l13.829 1.03l3.617 2.392l2.17 2.922l-.362 2.226l-5.565 2.838l-7.512-1.78l-17.53-4.174l-6.01-1.503h-.835v.5l5.009 4.898l9.182 8.292L97.776 88.12l.584 2.644l-1.475 2.087l-1.558-.223l-10.1-7.596l-3.896-3.423l-8.82-7.429h-.584v.78l2.03 2.977l10.741 16.138l.556 4.953l-.779 1.613l-2.782.974l-3.06-.556l-6.29-8.82l-6.482-9.934l-5.231-8.904l-.64.362l-3.089 33.25l-1.447 1.698l-3.339 1.28l-2.782-2.115l-1.475-3.423l1.475-6.76l1.78-8.821l1.448-7.012l1.307-8.71l.78-2.893l-.056-.195l-.64.084l-6.567 9.015l-9.989 13.495l-7.902 8.459l-1.892.75l-3.283-1.697l.306-3.032l1.836-2.7l10.935-13.912l6.595-8.625l4.257-4.98l-.028-.724h-.25L18.92 85.06l-5.175.668l-2.226-2.087l.279-3.423l1.057-1.113l8.737-6.01z"/>
-            </svg>`
-    },
-    {
-        name: "ChatGPT",
-        icon: `
-            <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
-                 width="28" height="28" viewBox="0 0 512 512" aria-hidden="true">
-                <path fill="#74aa9c" d="M.1 122.9C.1 55 55.1 0 123 0h265.9c67.9 0 122.9 55 122.9 122.9V512H123C55.1 512 .1 457 .1 389.1z"/>
-                <path fill="#fff" d="m421 220.7l-.1-.1c8.5-26.2 5.4-54.8-8.4-78.5c-21.1-36.5-63.3-55.4-104.5-46.7l-.1.1c-18.4-20.5-44.7-32.1-72.2-32c-42.2 0-79.6 27.1-92.6 67.1v.2c-26.9 5.7-50.1 22.7-63.8 46.6c-21.2 36.4-16.5 82.4 11.7 113.7l.1.1c-8.5 26.2-5.4 54.8 8.4 78.5c21.1 36.5 63.3 55.4 104.5 46.7l.1-.1c18.4 20.5 44.7 32.1 72.2 32c42.2 0 79.6-27.1 92.6-67.1v-.2c26.9-5.7 50.1-22.7 63.8-46.6C453.9 298 449.2 252 421 220.7m-126.9 57.2l-38.1 22l-38.1-22v-44l38.1-22l38.1 22zm96.7-123.4h-.2c8.4 14.6 11.5 31.6 8.7 48.2l-78.7-45.4c-.9-.5-1.8-.9-2.8-1.2c-3.3-1.1-7-.7-10.1 1.2l-89.8 51.9v-37.9l74.2-42.9c7.2-4.2 15-7 23.1-8.5l-.1-.2c29.2-5.4 59.9 7.7 75.7 34.8m-155.2-66l-.1.1c16.9 0 33.1 5.8 46.1 16.5L203 150.6q-1.3.8-2.4 1.8c-2.6 2.3-4.1 5.7-4.1 9.4v103.7l-32.8-18.9v-85.7c0-8.3 1.4-16.5 4.2-24.2l-.2-.1c9.8-28 36.5-48.1 67.9-48.1M100.8 189.8v.2c8.4-14.6 21.6-25.8 37.4-31.7v90.9c0 1 .1 2 .4 3c.7 3.4 2.9 6.4 6.1 8.2l89.8 51.9l-32.8 19l-74.2-42.8c-7.2-4.1-13.6-9.5-18.9-15.8l-.2.2c-19.2-22.7-23.2-55.8-7.6-83.1m20.4 167.4h.2c-8.4-14.6-11.5-31.6-8.7-48.2l78.7 45.4c.9.5 1.8.9 2.8 1.2c3.3 1.1 7 .7 10.1-1.2l89.8-51.9v37.9l-74.2 42.9c-7.2 4.2-15 7-23.1 8.5l.1.2c-29.2 5.5-59.9-7.6-75.7-34.8m155.2 66.1l.1-.1c-16.9 0-33.1-5.8-46.1-16.5l78.7-45.4q1.4-.8 2.4-1.8c2.6-2.3 4.1-5.7 4.1-9.4V246.3l32.8 18.9v85.7c0 8.3-1.4 16.5-4.2 24.2l.2.1c-9.9 28-36.6 48.1-68 48.1M411.2 322v-.2c-8.4 14.6-21.6 25.8-37.4 31.7v-90.9c0-1-.1-2-.4-3c-.7-3.4-2.9-6.4-6.1-8.2l-89.8-51.9l32.8-19l74.2 42.8c7.2 4.1 13.6 9.5 18.9 15.8l.2-.2c19.2 22.7 23.2 55.8 7.6 83.1"/>
-            </svg>`
-    },
-    {
-        name: "Gemini",
-        icon: `
-            <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
-                 width="28" height="28" viewBox="0 0 296 298" aria-hidden="true">
-                <defs>
-                    <linearGradient id="integration-gemini-gradient" x1="0%" y1="75%" x2="100%" y2="25%">
-                        <stop offset="0%" stop-color="#14bb69"/>
-                        <stop offset="30%" stop-color="#f6c013"/>
-                        <stop offset="52%" stop-color="#fa4340"/>
-                        <stop offset="79%" stop-color="#3689ff"/>
-                        <stop offset="100%" stop-color="#7259ec"/>
-                    </linearGradient>
-                </defs>
-                <path fill="url(#integration-gemini-gradient)" d="M141.201 4.886c2.282-6.17 11.042-6.071 13.184.148l5.985 17.37a184 184 0 0 0 111.257 113.049l19.304 6.997c6.143 2.227 6.156 10.91.02 13.155l-19.35 7.082a184 184 0 0 0-109.495 109.385l-7.573 20.629c-2.241 6.105-10.869 6.121-13.133.025l-7.908-21.296a184 184 0 0 0-109.02-108.658l-19.698-7.239c-6.102-2.243-6.118-10.867-.025-13.132l20.083-7.467A184 184 0 0 0 133.291 26.28z"/>
-            </svg>`
-    },
-    {
-        name: "Perplexity",
-        icon: `
-            <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
-                 width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
-                <defs>
-                    <mask id="integration-perplexity-mask" x="0" y="0" width="24" height="24"
-                          maskUnits="userSpaceOnUse" style="mask-type:luminance">
-                        <rect width="24" height="24" fill="#fff"/>
-                        <path fill="#000" d="M20.23 8.11h-1.83V2.55l-5.94 5.03V2.62h-0.92v4.91L6.05 2.5v5.61H3.77v8.23h2.28V21.5l5.49-5.03v4.9h0.92v-4.78l5.49 4.89v-5.14h2.28V8.11z m-2.74-3.58v3.58h-4.24l4.24-3.58z m-10.52 0.05l3.85 3.53H6.97V4.58zM4.68 15.43V9.03h6.22l-4.85 4.84v1.56H4.68z m2.29 3.99v-3.08h0v-2.09l4.57-4.58v5.55l-4.57 4.2z m10.06 0.02l-4.57-4.08V9.67l4.57 4.58v5.19z m2.29-4.01h-1.37v-1.56L13.1 9.03h6.22v6.4z"
-                              transform="matrix(.62 0 0 .62 4.56 4.56)"/>
-                    </mask>
-                </defs>
-                <rect x="2" y="2" width="20" height="20" rx="6"
-                      fill="#167c80" mask="url(#integration-perplexity-mask)"/>
-            </svg>`
-    },
-    {
-        name: "Windsurf",
-        icon: `
-            <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
-                 width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#164e63" d="M23.55 5.067a2.177 2.177 0 0 0-2.18 2.177v4.867a1.77 1.77 0 0 1-1.76 1.76a1.82 1.82 0 0 1-1.472-.766l-4.971-7.1a2.2 2.2 0 0 0-1.81-.942c-1.134 0-2.154.964-2.154 2.153v4.896c0 .972-.797 1.76-1.76 1.76c-.57 0-1.136-.287-1.472-.766L.408 5.16A.224.224 0 0 0 0 5.288v4.245c0 .215.066.423.188.6l5.475 7.818c.324.462.8.805 1.351.93a2.164 2.164 0 0 0 2.645-2.098V11.89c0-.972.787-1.76 1.76-1.76h.002a1.8 1.8 0 0 1 1.472.766l4.972 7.1a2.172 2.172 0 0 0 3.96-1.212v-4.895a1.76 1.76 0 0 1 1.76-1.76h.195a.22.22 0 0 0 .22-.22V5.287a.22.22 0 0 0-.22-.22Z"/>
-            </svg>`
-    },
-    {
-        name: "Notion",
-        icon: `
-            <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
-                 width="28" height="28" viewBox="0 0 170 178" aria-hidden="true">
-                <path fill="#fff" d="M10.691 7.666L109.012.404c12.077-1.037 15.181-.338 22.774 5.183l31.386 22.11c5.177 3.803 6.9 4.84 6.9 8.98v121.26c0 7.6-2.76 12.095-12.42 12.782l-114.177 6.912c-7.25.344-10.703-.693-14.5-5.532L5.864 142.046C1.718 136.514 0 132.374 0 127.535V19.748C0 13.535 2.76 8.353 10.691 7.666"/>
-                <path fill="#191919" d="M109.012.404L10.691 7.666C2.761 8.353 0 13.536 0 19.748v107.787c0 4.839 1.718 8.979 5.864 14.511L28.975 172.1c3.797 4.84 7.25 5.876 14.5 5.532l114.177-6.912c9.654-.687 12.42-5.182 12.42-12.782V36.677c0-3.928-1.551-5.059-6.118-8.411l-.788-.569l-31.38-22.11C124.193.067 121.09-.633 109.012.404M46.057 34.692c-9.323.628-11.437.77-16.732-3.536L15.862 20.447c-1.368-1.386-.681-3.115 2.766-3.459l94.519-6.906c7.936-.693 12.07 2.073 15.174 4.49l16.212 11.745c.693.35 2.416 2.417.343 2.417l-97.61 5.875zM35.188 156.901V53.96c0-4.496 1.38-6.57 5.515-6.919l112.11-6.562c3.802-.344 5.52 2.073 5.52 6.562v102.255c0 4.495-.693 8.298-6.9 8.641l-107.283 6.22c-6.207.343-8.962-1.724-8.962-7.256M141.091 59.48c.687 3.11 0 6.219-3.11 6.574l-5.17 1.025v76.004c-4.49 2.416-8.624 3.796-12.077 3.796c-5.52 0-6.9-1.73-11.035-6.906l-33.814-53.2v51.47l10.697 2.423s0 6.22-8.63 6.22l-23.792 1.38c-.693-1.387 0-4.84 2.41-5.527l6.214-1.724V72.96l-8.624-.698c-.693-3.11 1.03-7.6 5.863-7.95l25.528-1.717l35.183 53.887V68.808l-8.967-1.03c-.693-3.809 2.067-6.575 5.514-6.912z"/>
-            </svg>`
-    }
-],
+                {
+                    name: "Claude",
+                    icon: `
+                        <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
+                             width="28" height="28" viewBox="0 0 112 110" aria-hidden="true">
+                            <path fill="#d97757" d="m21.564 73.123l21.62-12.132l.361-1.057l-.361-.584h-1.058l-3.617-.223l-12.354-.334l-10.712-.445l-10.379-.556l-2.615-.557L0 54.007l.25-1.613l2.199-1.475l3.144.278l6.956.473l10.434.724l7.568.445l11.214 1.168h1.78l.25-.723l-.611-.445l-.473-.445l-10.796-7.318l-11.687-7.735l-6.12-4.452l-3.312-2.254l-1.67-2.115l-.723-4.619l3.005-3.31l4.035.277l1.03.279l4.09 3.144l8.736 6.761l11.408 8.403l1.67 1.391l.668-.473l.083-.333l-.751-1.253l-6.205-11.213l-6.622-11.408l-2.95-4.73l-.779-2.838c-.278-1.169-.473-2.143-.473-3.34L28.771.613L30.663 0l4.563.612l1.92 1.67l2.838 6.483l4.591 10.211l7.123 13.885l2.087 4.118l1.113 3.812l.417 1.168h.724v-.667l.584-7.819l1.085-9.6l1.058-12.354l.361-3.478l1.725-4.173l3.423-2.254l2.67 1.28l2.2 3.144l-.307 2.031l-1.308 8.487l-2.56 13.3l-1.67 8.904h.975l1.113-1.113l4.507-5.983l7.569-9.46l3.339-3.756l3.895-4.146l2.504-1.976h4.73l3.478 5.176l-1.558 5.342l-4.869 6.177l-4.035 5.231l-5.787 7.79l-3.617 6.234l.334.5l.862-.083l13.078-2.782l7.067-1.28l8.431-1.447l3.812 1.78l.417 1.81l-1.502 3.7l-9.015 2.226l-10.574 2.114l-15.748 3.729l-.195.139l.222.278l7.096.668l3.033.167h7.429l13.829 1.03l3.617 2.392l2.17 2.922l-.362 2.226l-5.565 2.838l-7.512-1.78l-17.53-4.174l-6.01-1.503h-.835v.5l5.009 4.898l9.182 8.292L97.776 88.12l.584 2.644l-1.475 2.087l-1.558-.223l-10.1-7.596l-3.896-3.423l-8.82-7.429h-.584v.78l2.03 2.977l10.741 16.138l.556 4.953l-.779 1.613l-2.782.974l-3.06-.556l-6.29-8.82l-6.482-9.934l-5.231-8.904l-.64.362l-3.089 33.25l-1.447 1.698l-3.339 1.28l-2.782-2.115l-1.475-3.423l1.475-6.76l1.78-8.821l1.448-7.012l1.307-8.71l.78-2.893l-.056-.195l-.64.084l-6.567 9.015l-9.989 13.495l-7.902 8.459l-1.892.75l-3.283-1.697l.306-3.032l1.836-2.7l10.935-13.912l6.595-8.625l4.257-4.98l-.028-.724h-.25L18.92 85.06l-5.175.668l-2.226-2.087l.279-3.423l1.057-1.113l8.737-6.01z"/>
+                        </svg>`
+                },
+                {
+                    name: "ChatGPT",
+                    icon: `
+                        <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
+                             width="28" height="28" viewBox="0 0 512 512" aria-hidden="true">
+                            <path fill="#74aa9c" d="M.1 122.9C.1 55 55.1 0 123 0h265.9c67.9 0 122.9 55 122.9 122.9V512H123C55.1 512 .1 457 .1 389.1z"/>
+                            <path fill="#fff" d="m421 220.7l-.1-.1c8.5-26.2 5.4-54.8-8.4-78.5c-21.1-36.5-63.3-55.4-104.5-46.7l-.1.1c-18.4-20.5-44.7-32.1-72.2-32c-42.2 0-79.6 27.1-92.6 67.1v.2c-26.9 5.7-50.1 22.7-63.8 46.6c-21.2 36.4-16.5 82.4 11.7 113.7l.1.1c-8.5 26.2-5.4 54.8 8.4 78.5c21.1 36.5 63.3 55.4 104.5 46.7l.1-.1c18.4 20.5 44.7 32.1 72.2 32c42.2 0 79.6-27.1 92.6-67.1v-.2c26.9-5.7 50.1-22.7 63.8-46.6C453.9 298 449.2 252 421 220.7m-126.9 57.2l-38.1 22l-38.1-22v-44l38.1-22l38.1 22zm96.7-123.4h-.2c8.4 14.6 11.5 31.6 8.7 48.2l-78.7-45.4c-.9-.5-1.8-.9-2.8-1.2c-3.3-1.1-7-.7-10.1 1.2l-89.8 51.9v-37.9l74.2-42.9c7.2-4.2 15-7 23.1-8.5l-.1-.2c29.2-5.4 59.9 7.7 75.7 34.8m-155.2-66l-.1.1c16.9 0 33.1 5.8 46.1 16.5L203 150.6q-1.3.8-2.4 1.8c-2.6 2.3-4.1 5.7-4.1 9.4v103.7l-32.8-18.9v-85.7c0-8.3 1.4-16.5 4.2-24.2l-.2-.1c9.8-28 36.5-48.1 67.9-48.1M100.8 189.8v.2c8.4-14.6 21.6-25.8 37.4-31.7v90.9c0 1 .1 2 .4 3c.7 3.4 2.9 6.4 6.1 8.2l89.8 51.9l-32.8 19l-74.2-42.8c-7.2-4.1-13.6-9.5-18.9-15.8l-.2.2c-19.2-22.7-23.2-55.8-7.6-83.1m20.4 167.4h.2c-8.4-14.6-11.5-31.6-8.7-48.2l78.7 45.4c.9.5 1.8.9 2.8 1.2c3.3 1.1 7 .7 10.1-1.2l89.8-51.9v37.9l-74.2 42.9c-7.2 4.2-15 7-23.1 8.5l.1.2c-29.2 5.5-59.9-7.6-75.7-34.8m155.2 66.1l.1-.1c-16.9 0-33.1-5.8-46.1-16.5l78.7-45.4q1.4-.8 2.4-1.8c2.6-2.3 4.1-5.7 4.1-9.4V246.3l32.8 18.9v85.7c0 8.3-1.4 16.5-4.2 24.2l.2.1c-9.9 28-36.6 48.1-68 48.1M411.2 322v-.2c-8.4 14.6-21.6 25.8-37.4 31.7v-90.9c0-1-.1-2-.4-3c-.7-3.4-2.9-6.4-6.1-8.2l-89.8-51.9l32.8-19l74.2 42.8c7.2 4.1 13.6 9.5 18.9 15.8l.2-.2c19.2 22.7 23.2 55.8 7.6 83.1"/>
+                        </svg>`
+                },
+                {
+                    name: "Gemini",
+                    icon: `
+                        <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
+                             width="28" height="28" viewBox="0 0 296 298" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="integration-gemini-gradient" x1="0%" y1="75%" x2="100%" y2="25%">
+                                    <stop offset="0%" stop-color="#14bb69"/>
+                                    <stop offset="30%" stop-color="#f6c013"/>
+                                    <stop offset="52%" stop-color="#fa4340"/>
+                                    <stop offset="79%" stop-color="#3689ff"/>
+                                    <stop offset="100%" stop-color="#7259ec"/>
+                                </linearGradient>
+                            </defs>
+                            <path fill="url(#integration-gemini-gradient)" d="M141.201 4.886c2.282-6.17 11.042-6.071 13.184.148l5.985 17.37a184 184 0 0 0 111.257 113.049l19.304 6.997c6.143 2.227 6.156 10.91.02 13.155l-19.35 7.082a184 184 0 0 0-109.495 109.385l-7.573 20.629c-2.241 6.105-10.869 6.121-13.133.025l-7.908-21.296a184 184 0 0 0-109.02-108.658l-19.698-7.239c-6.102-2.243-6.118-10.867-.025-13.132l20.083-7.467A184 184 0 0 0 133.291 26.28z"/>
+                        </svg>`
+                },
+                {
+                    name: "Perplexity",
+                    icon: `
+                        <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
+                             width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+                            <defs>
+                                <mask id="integration-perplexity-mask" x="0" y="0" width="24" height="24"
+                                      maskUnits="userSpaceOnUse" style="mask-type:luminance">
+                                    <rect width="24" height="24" fill="#fff"/>
+                                    <path fill="#000" d="M20.23 8.11h-1.83V2.55l-5.94 5.03V2.62h-0.92v4.91L6.05 2.5v5.61H3.77v8.23h2.28V21.5l5.49-5.03v4.9h0.92v-4.78l5.49 4.89v-5.14h2.28V8.11z m-2.74-3.58v3.58h-4.24l4.24-3.58z m-10.52 0.05l3.85 3.53H6.97V4.58zM4.68 15.43V9.03h6.22l-4.85 4.84v1.56H4.68z m2.29 3.99v-3.08h0v-2.09l4.57-4.58v5.55l-4.57 4.2z m10.06 0.02l-4.57-4.08V9.67l4.57 4.58v5.19z m2.29-4.01h-1.37v-1.56L13.1 9.03h6.22v6.4z"
+                                          transform="matrix(.62 0 0 .62 4.56 4.56)"/>
+                                </mask>
+                            </defs>
+                            <rect x="2" y="2" width="20" height="20" rx="6"
+                                  fill="#167c80" mask="url(#integration-perplexity-mask)"/>
+                        </svg>`
+                },
+                {
+                    name: "Windsurf",
+                    icon: `
+                        <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
+                             width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#164e63" d="M23.55 5.067a2.177 2.177 0 0 0-2.18 2.177v4.867a1.77 1.77 0 0 1-1.76 1.76a1.82 1.82 0 0 1-1.472-.766l-4.971-7.1a2.2 2.2 0 0 0-1.81-.942c-1.134 0-2.154.964-2.154 2.153v4.896c0 .972-.797 1.76-1.76 1.76c-.57 0-1.136-.287-1.472-.766L.408 5.16A.224.224 0 0 0 0 5.288v4.245c0 .215.066.423.188.6l5.475 7.818c.324.462.8.805 1.351.93a2.164 2.164 0 0 0 2.645-2.098V11.89c0-.972.787-1.76 1.76-1.76h.002a1.8 1.8 0 0 1 1.472.766l4.972 7.1a2.172 2.172 0 0 0 3.96-1.212v-4.895a1.76 1.76 0 0 1 1.76-1.76h.195a.22.22 0 0 0 .22-.22V5.287a.22.22 0 0 0-.22-.22Z"/>
+                        </svg>`
+                },
+                {
+                    name: "Notion",
+                    icon: `
+                        <svg class="integration-logo" xmlns="http://www.w3.org/2000/svg"
+                             width="28" height="28" viewBox="0 0 170 178" aria-hidden="true">
+                            <path fill="#fff" d="M10.691 7.666L109.012.404c12.077-1.037 15.181-.338 22.774 5.183l31.386 22.11c5.177 3.803 6.9 4.84 6.9 8.98v121.26c0 7.6-2.76 12.095-12.42 12.782l-114.177 6.912c-7.25.344-10.703-.693-14.5-5.532L5.864 142.046C1.718 136.514 0 132.374 0 127.535V19.748C0 13.535 2.76 8.353 10.691 7.666"/>
+                            <path fill="#191919" d="M109.012.404L10.691 7.666C2.761 8.353 0 13.536 0 19.748v107.787c0 4.839 1.718 8.979 5.864 14.511L28.975 172.1c3.797 4.84 7.25 5.876 14.5 5.532l114.177-6.912c9.654-.687 12.42-5.182 12.42-12.782V36.677c0-3.928-1.551-5.059-6.118-8.411l-.788-.569l-31.38-22.11C124.193.067 121.09-.633 109.012.404M46.057 34.692c-9.323.628-11.437.77-16.732-3.536L15.862 20.447c-1.368-1.386-.681-3.115 2.766-3.459l94.519-6.906c7.936-.693 12.07 2.073 15.174 4.49l16.212 11.745c.693.35 2.416 2.417.343 2.417l-97.61 5.875zM35.188 156.901V53.96c0-4.496 1.38-6.57 5.515-6.919l112.11-6.562c3.802-.344 5.52 2.073 5.52 6.562v102.255c0 4.495-.693 8.298-6.9 8.641l-107.283 6.22c-6.207.343-8.962-1.724-8.962-7.256M141.091 59.48c.687 3.11 0 6.219-3.11 6.574l-5.17 1.025v76.004c-4.49 2.416-8.624 3.796-12.077 3.796c-5.52 0-6.9-1.73-11.035-6.906l-33.814-53.2v51.47l10.697 2.423s0 6.22-8.63 6.22l-23.792 1.38c-.693-1.387 0-4.84 2.41-5.527l6.214-1.724V72.96l-8.624-.698c-.693-3.11 1.03-7.6 5.863-7.95l25.528-1.717l35.183 53.887V68.808l-8.967-1.03c-.693-3.809 2.067-6.575 5.514-6.912z"/>
+                        </svg>`
+                }
+            ],
             videoCarousel: [
                 { id: "vid-1", youtubeId: "lis_QG5ZaT8", title: "Demo Shorts 1", type: "shorts" },
-                { id: "vid-2", youtubeId: "EmMQSaS7V-g", title: "Demo Landskap 1", type: "landscape" },
-                { id: "vid-3", youtubeId: "EmMQSaS7V-g", title: "Demo Landskap 2", type: "landscape" },
-                { id: "vid-4", youtubeId: "Ym0RBY7F1Pk", title: "Demo Landskap 3", type: "landscape" }
+                { id: "vid-2", youtubeId: "EmMQSaS7V-g", title: "Demo Landscape 1", type: "landscape" },
+                { id: "vid-3", youtubeId: "EmMQSaS7V-g", title: "Demo Landscape 2", type: "landscape" },
+                { id: "vid-4", youtubeId: "Ym0RBY7F1Pk", title: "Demo Landscape 3", type: "landscape" }
             ],
             carouselSettings: {
                 autoPlayInterval: 12000,
                 transitionSpeed: 500
             },
-            // DATA FAQ BARU
             faqs: [
                 {
                     question: "What is Salesforce?",
@@ -1222,7 +1214,7 @@
                 const pill = document.createElement('a');
                 pill.href = "https://www.salesforce.com";
                 pill.className = "pill";
-                pill.innerHTML = `<span style="width:16px; height:16px; display:inline-block;">${int.icon}</span> ${int.name}`;
+                pill.innerHTML = `${int.icon} ${int.name}`;
                 intContainer.appendChild(pill);
             });
 
@@ -1392,11 +1384,11 @@
             if (isPlaying) {
                 iconPause.style.display = 'block';
                 iconPlay.style.display = 'none';
-                btn.setAttribute('aria-label', 'Jeda Carousel');
+                btn.setAttribute('aria-label', 'Pause Carousel');
             } else {
                 iconPause.style.display = 'none';
                 iconPlay.style.display = 'block';
-                btn.setAttribute('aria-label', 'Main Carousel');
+                btn.setAttribute('aria-label', 'Play Carousel');
             }
         }
 
